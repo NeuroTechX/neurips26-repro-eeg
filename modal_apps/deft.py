@@ -304,3 +304,75 @@ def core(seeds: str = "0,1,2"):
 def randinit(seeds: str = "0,1,2"):
     """Control: the same two arms with a randomly initialised CBraMod backbone."""
     _show(train.starmap([(d, a, int(s), False, True) for d in DATASETS for a in ARMS for s in seeds.split(",")]))
+
+# dataset key -> (dataset_name, num classes, classifier), copied from the dataset list in train_main.sh
+VANILLA = {"BCIC-IV-2a": ("MI_BCI_IV_2a", 4, "all_patch_reps"),
+           "MentalArithmetic": ("STR_MentalArithmetic", 2, "all_patch_reps")}
+
+
+@app.function(gpu=GPU, volumes={MNT: VOL}, timeout=4 * 3600, cpu=8, memory=16384)
+def train_vanilla(dataset: str, seed: int, smoke: bool = False) -> dict:
+    """Vanilla fine-tuning (backbone + head): finetune_v7.py with --data_backend standard.
+
+    Upstream ships no launcher for this arm. The command is RECONSTRUCTED: the shared
+    hyperparameters of train_main.sh, minus the options the standard backend rejects. The standard
+    backend picks its epoch on validation kappa (multiclass) with the original CBraMod Trainer.
+    """
+    import re
+    import time
+    from pathlib import Path
+
+    VOL.reload()
+    name, ncls, clf = VANILLA[dataset]
+    tag = ("smoke-" if smoke else "") + "vanilla"
+    run_dir = Path(f"{RUNS}/deft/{tag}/CBraMod/vanilla/{dataset}/seed{seed}")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    log = run_dir / "log.txt"
+    cmd = ["python", "finetune_v7.py", "--data_backend", "standard", "--cuda", "0",
+           "--epochs", "1" if smoke else "20", "--batch_size", "64", "--num_workers", "8",
+           "--lr", "1e-4", "--weight_decay", "0.05", "--optimizer", "AdamW", "--dropout", "0.1",
+           "--label_smoothing", "0.1", "--multi_lr", "--no-frozen", "--use_pretrained_weights",
+           "--foundation_dir", CBRAMOD_CKPT, "--seed", str(seed),
+           "--downstream_dataset", dataset, "--dataset_name", name,
+           "--datasets_dir", f"{LMDB}/{DATASETS[dataset][0]}", "--num_of_classes", str(ncls),
+           "--classifier", clf, "--model_dir", str(run_dir)]
+    start = time.time()
+    wall = run_logged(cmd, log, cwd=CBRAMOD)
+    text = log.read_text()
+    m = re.findall(r"Test Evaluation: acc: ([0-9.]+), (\w+): ([0-9.]+), (\w+): ([0-9.]+)", text)
+    assert m, "no 'Test Evaluation' line in the log"
+    acc, k1, v1, k2, v2 = m[-1]
+    metrics = {
+        "paper": "deft", "dataset": dataset, "arm": "vanilla", "tag": tag, "seed": seed, "smoke": smoke,
+        "random_init": False, "upstream_sha": DEFT_SHA, "gpu": gpu_name(), "wall_seconds": round(wall, 1),
+        "started_unix": int(start), "command": cmd, "reconstructed_command": True,
+        "pretrained_weights_loaded": "load_state_dict(torch.load(param.foundation_dir" in text,
+        "test_at_best": {"acc": float(acc), k1: float(v1), k2: float(v2)},
+    }
+    write_json(run_dir / "metrics.json", metrics)
+    for p in list(run_dir.rglob("*.pth")) + list(run_dir.rglob("*.pt")):
+        p.unlink()
+    VOL.commit()
+    return metrics
+
+
+@app.function(volumes={MNT: VOL}, timeout=1800)
+def clean_checkpoints() -> int:
+    """Delete model checkpoints left on the Volume by earlier runs."""
+    from pathlib import Path
+
+    VOL.reload()
+    n = 0
+    for pat in ("*.pt", "*.pth"):
+        for p in Path(f"{RUNS}").rglob(pat):
+            p.unlink()
+            n += 1
+    VOL.commit()
+    return n
+
+
+@app.local_entrypoint()
+def vanilla(seeds: str = "0,1,2,3,4,5,6,7", smoke: bool = False):
+    """Vanilla fine-tuning on both datasets, then remove stale checkpoints from the Volume."""
+    _show(train_vanilla.starmap([(d, int(s), smoke) for d in VANILLA for s in seeds.split(",")]))
+    print("checkpoints removed from the Volume:", clean_checkpoints.remote())

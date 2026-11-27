@@ -54,6 +54,15 @@ def main() -> None:
         p = PAPER[ds]
         print(f"| {ds} | *paper* | 3 | {p['generic_adapter']:.4f} | {p['deft']:.4f} | "
               f"{p['deft'] - p['generic_adapter']:+.4f} | | |")
+    print("\n| dataset | vanilla (ours, 8 seeds) | vanilla (paper) | Generic Adapter (ours) | DEFT (ours) | "
+          "DEFT - vanilla (ours) | DEFT - vanilla (paper) |")
+    print("|---|---|---|---|---|---|---|")
+    for ds, pv in (("BCIC-IV-2a", 0.4630), ("MentalArithmetic", 0.6316)):
+        v = list(runs[("vanilla", ds)].values())
+        g = list(runs[("generic_adapter", ds)].values())
+        d = list(runs[("deft", ds)].values())
+        print(f"| {ds} | {ms(v)} | {pv:.4f} | {ms(g)} | {ms(d)} | {st.mean(d) - st.mean(v):+.4f} | "
+              f"{PAPER[ds]['deft'] - pv:+.4f} |")
     print("\nSame seed, same configuration, run twice (|difference| in test B-ACC):")
     for ds in ("BCIC-IV-2a", "MentalArithmetic"):
         for arm in ("generic_adapter", "deft"):

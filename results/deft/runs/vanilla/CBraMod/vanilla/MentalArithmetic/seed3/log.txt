@@ -1,0 +1,95 @@
+
+$ python finetune_v7.py --data_backend standard --cuda 0 --epochs 20 --batch_size 64 --num_workers 8 --lr 1e-4 --weight_decay 0.05 --optimizer AdamW --dropout 0.1 --label_smoothing 0.1 --multi_lr --no-frozen --use_pretrained_weights --foundation_dir /vol/ckpt/cbramod/pretrained_weights.pth --seed 3 --downstream_dataset MentalArithmetic --dataset_name STR_MentalArithmetic --datasets_dir /vol/lmdb/STR_MentalArithmetic/processed_average --num_of_classes 2 --classifier all_patch_reps --model_dir /vol/runs/deft/vanilla/CBraMod/vanilla/MentalArithmetic/seed3
+/opt/DEFT/CBraMod/models/model_for_stress.py:17: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.backbone.load_state_dict(torch.load(param.foundation_dir, map_location=map_location))
+1247 240 220
+1707
+Model(
+  (backbone): CBraMod(
+    (patch_embedding): PatchEmbedding(
+      (positional_encoding): Sequential(
+        (0): Conv2d(200, 200, kernel_size=(19, 7), stride=(1, 1), padding=(9, 3), groups=200)
+      )
+      (proj_in): Sequential(
+        (0): Conv2d(1, 25, kernel_size=(1, 49), stride=(1, 25), padding=(0, 24))
+        (1): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (2): GELU(approximate='none')
+        (3): Conv2d(25, 25, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1))
+        (4): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (5): GELU(approximate='none')
+        (6): Conv2d(25, 25, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1))
+        (7): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (8): GELU(approximate='none')
+      )
+      (spectral_proj): Sequential(
+        (0): Linear(in_features=101, out_features=200, bias=True)
+        (1): Dropout(p=0.1, inplace=False)
+      )
+    )
+    (encoder): TransformerEncoder(
+      (layers): ModuleList(
+        (0-11): 12 x TransformerEncoderLayer(
+          (self_attn_s): MultiheadAttention(
+            (out_proj): NonDynamicallyQuantizableLinear(in_features=100, out_features=100, bias=True)
+          )
+          (self_attn_t): MultiheadAttention(
+            (out_proj): NonDynamicallyQuantizableLinear(in_features=100, out_features=100, bias=True)
+          )
+          (linear1): Linear(in_features=200, out_features=800, bias=True)
+          (dropout): Dropout(p=0.1, inplace=False)
+          (linear2): Linear(in_features=800, out_features=200, bias=True)
+          (norm1): LayerNorm((200,), eps=1e-05, elementwise_affine=True)
+          (norm2): LayerNorm((200,), eps=1e-05, elementwise_affine=True)
+          (dropout1): Dropout(p=0.1, inplace=False)
+          (dropout2): Dropout(p=0.1, inplace=False)
+        )
+      )
+    )
+    (proj_out): Identity()
+  )
+  (classifier): Sequential(
+    (0): Rearrange('b c s d -> b (c s d)')
+    (1): Linear(in_features=20000, out_features=1000, bias=True)
+    (2): ELU(alpha=1.0)
+    (3): Dropout(p=0.1, inplace=False)
+    (4): Linear(in_features=1000, out_features=200, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Dropout(p=0.1, inplace=False)
+    (7): Linear(in_features=200, out_features=1, bias=True)
+    (8): Rearrange('b 1 -> (b 1)')
+  )
+)
+Epoch 1 : Training Loss: 0.58976, acc: 0.50000, pr_auc: 0.71690, roc_auc: 0.81537, LR: 0.00010, Time elapsed 0.04 mins
+roc_auc increasing....saving weights !! 
+Val Evaluation: acc: 0.50000, pr_auc: 0.71690, roc_auc: 0.81537
+Epoch 2 : Training Loss: 0.53030, acc: 0.77222, pr_auc: 0.75398, roc_auc: 0.83843, LR: 0.00010, Time elapsed 0.03 mins
+roc_auc increasing....saving weights !! 
+Val Evaluation: acc: 0.77222, pr_auc: 0.75398, roc_auc: 0.83843
+Epoch 3 : Training Loss: 0.45206, acc: 0.70000, pr_auc: 0.74677, roc_auc: 0.85750, LR: 0.00009, Time elapsed 0.03 mins
+roc_auc increasing....saving weights !! 
+Val Evaluation: acc: 0.70000, pr_auc: 0.74677, roc_auc: 0.85750
+Epoch 4 : Training Loss: 0.37353, acc: 0.65000, pr_auc: 0.73240, roc_auc: 0.86287, LR: 0.00009, Time elapsed 0.03 mins
+roc_auc increasing....saving weights !! 
+Val Evaluation: acc: 0.65000, pr_auc: 0.73240, roc_auc: 0.86287
+Epoch 5 : Training Loss: 0.32743, acc: 0.67500, pr_auc: 0.68496, roc_auc: 0.85602, LR: 0.00009, Time elapsed 0.03 mins
+Epoch 6 : Training Loss: 0.27822, acc: 0.68333, pr_auc: 0.67999, roc_auc: 0.83111, LR: 0.00008, Time elapsed 0.03 mins
+Epoch 7 : Training Loss: 0.18749, acc: 0.65000, pr_auc: 0.66914, roc_auc: 0.80278, LR: 0.00007, Time elapsed 0.03 mins
+Epoch 8 : Training Loss: 0.15381, acc: 0.67778, pr_auc: 0.64004, roc_auc: 0.80093, LR: 0.00007, Time elapsed 0.03 mins
+Epoch 9 : Training Loss: 0.13096, acc: 0.71389, pr_auc: 0.70216, roc_auc: 0.85917, LR: 0.00006, Time elapsed 0.03 mins
+Epoch 10 : Training Loss: 0.10792, acc: 0.66111, pr_auc: 0.62128, roc_auc: 0.78185, LR: 0.00005, Time elapsed 0.03 mins
+Epoch 11 : Training Loss: 0.06332, acc: 0.71111, pr_auc: 0.71553, roc_auc: 0.86185, LR: 0.00004, Time elapsed 0.03 mins
+Epoch 12 : Training Loss: 0.07323, acc: 0.65000, pr_auc: 0.66669, roc_auc: 0.82944, LR: 0.00004, Time elapsed 0.03 mins
+Epoch 13 : Training Loss: 0.05421, acc: 0.67500, pr_auc: 0.69674, roc_auc: 0.84537, LR: 0.00003, Time elapsed 0.03 mins
+Epoch 14 : Training Loss: 0.03973, acc: 0.66389, pr_auc: 0.68415, roc_auc: 0.83380, LR: 0.00002, Time elapsed 0.03 mins
+Epoch 15 : Training Loss: 0.03294, acc: 0.66667, pr_auc: 0.66674, roc_auc: 0.81787, LR: 0.00002, Time elapsed 0.03 mins
+Epoch 16 : Training Loss: 0.03696, acc: 0.66667, pr_auc: 0.67262, roc_auc: 0.82593, LR: 0.00001, Time elapsed 0.03 mins
+Epoch 17 : Training Loss: 0.02978, acc: 0.68056, pr_auc: 0.67364, roc_auc: 0.82556, LR: 0.00001, Time elapsed 0.03 mins
+Epoch 18 : Training Loss: 0.02267, acc: 0.66111, pr_auc: 0.67155, roc_auc: 0.82481, LR: 0.00000, Time elapsed 0.03 mins
+Epoch 19 : Training Loss: 0.01882, acc: 0.65833, pr_auc: 0.67421, roc_auc: 0.82657, LR: 0.00000, Time elapsed 0.03 mins
+Epoch 20 : Training Loss: 0.02202, acc: 0.65556, pr_auc: 0.67587, roc_auc: 0.82796, LR: 0.00000, Time elapsed 0.03 mins
+***************************Test************************
+***************************Test results************************
+Test Evaluation: acc: 0.56458, pr_auc: 0.43919, roc_auc: 0.68229
+[[138  22]
+ [ 44  16]]
+model save in /vol/runs/deft/vanilla/CBraMod/vanilla/MentalArithmetic/seed3/epoch4_acc_0.56458_pr_0.43919_roc_0.68229.pth

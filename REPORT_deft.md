@@ -1,6 +1,6 @@
 # DEFT (arXiv 2610.14497): reproduction report
 
-Date: 2026-11-26. 124 runs on Modal (A10G), about 4 GPU-hours.
+Date: 2026-11-27. 140 runs on Modal (A10G), about 4.5 GPU-hours.
 
 ## Proposed verdict
 
@@ -12,9 +12,15 @@ if either does:
 - **MentalArith: supported in direction, smaller in size.** DEFT gains +0.043 over the Generic
   Adapter (8 seeds, 7 wins) as released; the paper reports +0.070.
 
-Absolute numbers are below the paper's throughout (DEFT 0.397 vs 0.558 on BCIC-IV-2a; 0.675 vs
-0.729 on MentalArith), so the released launcher may differ from the configuration behind the
-paper's table. The verdict is about what the public code and checkpoint produce.
+- **Against vanilla fine-tuning** (the claim's second comparison): DEFT is 0.076 *below* vanilla
+  on BCIC-IV-2a (paper +0.095) and 0.064 above it on MentalArith (paper +0.098).
+
+**The vanilla baseline reproduces the paper** (0.473 vs 0.463 on BCIC-IV-2a; 0.610 vs 0.632 on
+MentalArith), so data, checkpoint and evaluation match the paper's. The gap is specific to the
+adapter runs: our DEFT is 0.397 vs the paper's 0.558 on BCIC-IV-2a and 0.675 vs 0.729 on
+MentalArith. Either the released adapter launcher is not the configuration behind the paper's
+table, or the table's DEFT numbers do not come from this code. The verdict is about what the
+public code and checkpoint produce.
 
 ## What was run
 
@@ -52,6 +58,11 @@ Criterion (from the claim): gain >= 0.03 and larger than either arm's seed sd.
 | MentalArithmetic | random-init backbone | 3 | 0.5785 ± 0.0153 | 0.5771 ± 0.0467 | -0.0014 | 2/3 | not met |
 | MentalArithmetic | *paper* | 3 | 0.6597 | 0.7292 | +0.0695 | | |
 
+| dataset | vanilla (ours, 8 seeds) | vanilla (paper) | Generic Adapter (ours) | DEFT (ours) | DEFT - vanilla (ours) | DEFT - vanilla (paper) |
+|---|---|---|---|---|---|---|
+| BCIC-IV-2a | 0.4730 ± 0.0421 | 0.4630 | 0.4299 ± 0.0298 | 0.3968 ± 0.0132 | -0.0762 | +0.0949 |
+| MentalArithmetic | 0.6102 ± 0.0253 | 0.6316 | 0.6316 ± 0.0338 | 0.6745 ± 0.0363 | +0.0643 | +0.0976 |
+
 Same seed, same configuration, run twice (|difference| in test B-ACC):
   BCIC-IV-2a generic_adapter: 0.0087, 0.0139, 0.0816
   BCIC-IV-2a deft: 0.0234, 0.0000, 0.0113
@@ -88,7 +99,8 @@ which branch ran.
 
 ## Not done
 
-- Vanilla fine-tuning arm (the claim's second comparison).
+- Vanilla was run with a reconstructed command (upstream ships no launcher for it):
+  `finetune_v7.py --data_backend standard` with the shared hyperparameters of `train_main.sh`.
 - The paper's exact Generic Adapter definition, read verbatim.
 - Asking the authors for the configuration behind Table 1. This is the obvious next step before
   a "falsified" label is published; neither repository states a licence, so nothing of theirs is
