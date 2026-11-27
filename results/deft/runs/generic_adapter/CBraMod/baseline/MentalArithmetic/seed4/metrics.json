@@ -1,0 +1,45 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 4,
+  "best_test_acc": 0.6416666666666666,
+  "best_val_acc": 0.7777777777777778,
+  "dataset": "MentalArithmetic",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.6270833333333333,
+    "pr_auc": 0.5557812047931517,
+    "roc_auc": 0.7201041666666667,
+    "task": 1.5343039924448187,
+    "total": 1.5343039924448187
+  },
+  "launcher_edits": [
+    "dataset list reduced to MentalArithmetic"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "random_init": false,
+  "seed": 4,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759395,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "generic_adapter",
+  "test_at_best": {
+    "acc": 0.6416666666666666,
+    "pr_auc": 0.5432485339578359,
+    "roc_auc": 0.7192708333333333,
+    "task": 0.5489187728274952,
+    "total": 0.5489187728274952
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.7777777777777778,
+    "pr_auc": 0.7623631931709606,
+    "roc_auc": 0.8689814814814815,
+    "task": 0.3664617478847504,
+    "total": 0.3664617478847504
+  },
+  "wall_seconds": 54.8
+}

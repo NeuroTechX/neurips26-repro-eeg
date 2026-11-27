@@ -1,0 +1,125 @@
+{
+  "downstream_dataset": "BCIC-IV-2a",
+  "dataset_name": "MI_BCI_IV_2a",
+  "datasets_dir": "/vol/lmdb/MI_BCI_IV_2a/processed_average",
+  "task_kind": "multiclass",
+  "selection": {
+    "select_best_by": "val",
+    "best_selection_value": 0.5538194444444444,
+    "fixed_selection_epoch": 0
+  },
+  "curriculum": {
+    "warmup_task_only_epochs": 0,
+    "warmup_task_only_no_bypass_epochs": 0,
+    "warmup_bypass_modules": true,
+    "warmup_exclude_from_selection": true
+  },
+  "data_config": {
+    "batch_size": 64,
+    "subject_samples": 2,
+    "num_workers": 8,
+    "seed": 1,
+    "dataloader_seed": 1,
+    "dropout": 0.1,
+    "train_shuffle": true
+  },
+  "model_config": {
+    "enable_mid_mlp": true,
+    "branch_impl": "gaussian",
+    "bypass_mid_mlp": false,
+    "bypass_content_proj": false,
+    "gaussian_num_transition_components": 16,
+    "gaussian_transition_hidden": 0,
+    "gaussian_remove_gate_init": -2.0,
+    "use_subject_confusion": false,
+    "subject_confusion_num_subjects": 5,
+    "subject_confusion_grl_lambda": 1.0
+  },
+  "codebook_config": {
+    "use_content_codebook": false,
+    "content_codebook_kind": "vq",
+    "content_codebook_use_global": true,
+    "content_codebook_use_local": true,
+    "content_codebook_shared": true,
+    "content_codebook_topk": 4,
+    "content_codebook_tau": 0.1,
+    "content_codebook_alpha_global": 0.1,
+    "content_codebook_alpha_local": 0.1,
+    "codebook_mode": "window",
+    "codebook_size": 32,
+    "task_use_quantized_content": false,
+    "recon_use_quantized_content": false,
+    "vq_beta": 0.25,
+    "vq_usage_temperature": 1.0
+  },
+  "loss_config": {
+    "lambda_task": 1.0,
+    "lambda_style_cl": 0.2,
+    "lambda_style_invar": 0.02,
+    "lambda_var_ratio": 0.1,
+    "lambda_rec": 0.02,
+    "lambda_gate_push": 0.0,
+    "lambda_subject_confusion": 0.0,
+    "lambda_vq": 0.1,
+    "lambda_vq_usage": 0.0,
+    "temperature": 0.07,
+    "var_ratio_r": 2.0,
+    "gate_push_target": 0.0,
+    "subject_confusion_grl_lambda": 1.0
+  },
+  "scheduler_config": {
+    "scheduler_total_epochs": 20,
+    "actual_epochs": 20
+  },
+  "best_test_acc": 0.4175347222222222,
+  "best_val_acc": 0.5538194444444444,
+  "best_epoch": 5,
+  "best_checkpoint": "/vol/runs/deft/ss2-deft/CBraMod/deft/BCIC-IV-2a/seed1/best_test_model.pt",
+  "feature_dump_paths": {},
+  "test_at_best": {
+    "task": 1.9121895366244845,
+    "style_cl": 0.0,
+    "style_invar": 0.002201494760811329,
+    "var_ratio": 0.18331047975354725,
+    "recon": 0.013053688117199473,
+    "total": 1.930825690428416,
+    "acc": 0.4175347222222222,
+    "kappa": 0.22337962962962965,
+    "f1": 0.3450692237520234
+  },
+  "val_at_best": {
+    "task": 1.424443953567081,
+    "style_cl": 0.0,
+    "style_invar": 0.0011781199783500698,
+    "var_ratio": 0.12358557101753023,
+    "recon": 0.009487570263445377,
+    "total": 1.4370158447159662,
+    "acc": 0.5538194444444444,
+    "kappa": 0.40509259259259256,
+    "f1": 0.5464226164377066
+  },
+  "val_test_correlation": {},
+  "val_test_selection_debug": {},
+  "last_val": {
+    "task": 1.4571362369590335,
+    "style_cl": 0.0,
+    "style_invar": 0.0012768408341798931,
+    "var_ratio": 0.005486744714693891,
+    "recon": 0.002730129959268702,
+    "total": 1.457765069272783,
+    "acc": 0.5217013888888888,
+    "kappa": 0.3622685185185185,
+    "f1": 0.5163726335446847
+  },
+  "last_test": {
+    "task": 1.8689088821411133,
+    "style_cl": 0.0,
+    "style_invar": 0.0011647093471967513,
+    "var_ratio": 0.00011143466043803428,
+    "recon": 0.003926956495787535,
+    "total": 1.8690218461884394,
+    "acc": 0.4123263888888889,
+    "kappa": 0.21643518518518523,
+    "f1": 0.3397991957668217
+  }
+}

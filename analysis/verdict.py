@@ -1,51 +1,66 @@
-"""Build the DEFT results table from results/ and apply the claim's falsification criterion.
+"""Tables from results/deft/runs and the claim's falsification criterion.
 
-    python analysis/verdict.py            # prints a Markdown table and a verdict per dataset
+    python analysis/verdict.py     # Markdown tables + criterion per configuration
 """
 from __future__ import annotations
 
 import json
 import statistics as st
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_GAIN = 0.03  # claims/deft.yaml
-REPORTED = {  # paper values as given in the hackathon claim
-    "MentalArithmetic": {"deft": (0.7292, 0.0059), "generic_adapter": (0.6597, 0.0371)},
-    "BCIC-IV-2a": {"deft": (0.5579, 0.0310), "generic_adapter": (0.4806, 0.0403)},
-}
+PAPER = {"MentalArithmetic": {"deft": 0.7292, "generic_adapter": 0.6597},
+         "BCIC-IV-2a": {"deft": 0.5579, "generic_adapter": 0.4806}}
+# configuration label -> prefix of the run tag (tag = prefix + arm)
+CONFIGS = {"as released (sampler off)": "", "repeat of as released": "repeat-",
+           "sampler K=2": "ss2-", "sampler K=4": "ss4-", "sampler K=8": "ss8-",
+           "person-level ids": "person-", "person-level ids, sampler K=8": "ss8-person-",
+           "random-init backbone": "randinit-"}
 
 
-def load(tag_prefix: str = "") -> dict:
-    runs: dict = {}
+def load() -> dict:
+    runs: dict = defaultdict(dict)
     for f in sorted((ROOT / "results/deft/runs").rglob("metrics.json")):
         m = json.loads(f.read_text())
-        if m["smoke"] or (m["random_init"] != bool(tag_prefix)):
+        if m.get("smoke"):
             continue
-        runs.setdefault(m["dataset"], {}).setdefault(m["arm"], {})[m["seed"]] = m["test_at_best"]["acc"]
+        tag = m.get("tag") or m["arm"]
+        runs[(tag, m["dataset"])][m["seed"]] = m["test_at_best"]["acc"]
     return runs
+
+
+def ms(v):
+    return f"{st.mean(v):.4f} ± {st.stdev(v):.4f}"
 
 
 def main() -> None:
     runs = load()
-    print("| dataset | arm | seeds | ours mean ± sd | per seed | paper |")
-    print("|---|---|---|---|---|---|")
-    for ds, arms in runs.items():
-        for arm, by_seed in arms.items():
-            v = [by_seed[s] for s in sorted(by_seed)]
-            rep = REPORTED[ds][arm]
-            print(f"| {ds} | {arm} | {len(v)} | {st.mean(v):.4f} ± {st.stdev(v):.4f} | "
-                  f"{', '.join(f'{x:.4f}' for x in v)} | {rep[0]:.4f} ± {rep[1]:.4f} |")
-    print()
-    for ds, arms in runs.items():
-        d, g = arms["deft"], arms["generic_adapter"]
-        dv, gv = [d[s] for s in sorted(d)], [g[s] for s in sorted(g)]
-        gain = st.mean(dv) - st.mean(gv)
-        sd = max(st.stdev(dv), st.stdev(gv))
-        paper_gain = REPORTED[ds]["deft"][0] - REPORTED[ds]["generic_adapter"][0]
-        ok = gain >= MIN_GAIN and gain > sd
-        print(f"{ds}: gain {gain:+.4f} (paper {paper_gain:+.4f}); larger seed sd {sd:.4f}; "
-              f"criterion (gain >= {MIN_GAIN} and > seed sd): {'met' if ok else 'NOT met'}")
+    print("| dataset | configuration | seeds | Generic Adapter | DEFT | gain | wins | criterion |")
+    print("|---|---|---|---|---|---|---|---|")
+    for ds in ("BCIC-IV-2a", "MentalArithmetic"):
+        for label, pre in CONFIGS.items():
+            g, d = runs.get((pre + "generic_adapter", ds)), runs.get((pre + "deft", ds))
+            if not g or not d:
+                continue
+            seeds = sorted(set(g) & set(d))
+            gv, dv = [g[s] for s in seeds], [d[s] for s in seeds]
+            gain = st.mean(dv) - st.mean(gv)
+            ok = gain >= MIN_GAIN and gain > max(st.stdev(dv), st.stdev(gv))
+            wins = sum(x > y for x, y in zip(dv, gv))
+            print(f"| {ds} | {label} | {len(seeds)} | {ms(gv)} | {ms(dv)} | {gain:+.4f} | "
+                  f"{wins}/{len(seeds)} | {'met' if ok else 'not met'} |")
+        p = PAPER[ds]
+        print(f"| {ds} | *paper* | 3 | {p['generic_adapter']:.4f} | {p['deft']:.4f} | "
+              f"{p['deft'] - p['generic_adapter']:+.4f} | | |")
+    print("\nSame seed, same configuration, run twice (|difference| in test B-ACC):")
+    for ds in ("BCIC-IV-2a", "MentalArithmetic"):
+        for arm in ("generic_adapter", "deft"):
+            a, b = runs.get((arm, ds), {}), runs.get(("repeat-" + arm, ds), {})
+            diffs = [abs(a[s] - b[s]) for s in sorted(set(a) & set(b))]
+            if diffs:
+                print(f"  {ds} {arm}: " + ", ".join(f"{x:.4f}" for x in diffs))
 
 
 if __name__ == "__main__":

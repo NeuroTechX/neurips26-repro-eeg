@@ -1,0 +1,47 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 4,
+  "best_test_acc": 0.5947916666666666,
+  "best_val_acc": 0.7472222222222222,
+  "dataset": "MentalArithmetic",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.5697916666666667,
+    "pr_auc": 0.36033099493504034,
+    "roc_auc": 0.6241666666666666,
+    "task": 2.3573363650928845,
+    "total": 2.3573363650928845
+  },
+  "launcher_edits": [
+    "dataset list reduced to MentalArithmetic",
+    "--use_pretrained_weights -> --no-use_pretrained_weights (random-init backbone control)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": false,
+  "random_init": true,
+  "seed": 2,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795760049,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "randinit-generic_adapter",
+  "test_at_best": {
+    "acc": 0.5947916666666666,
+    "pr_auc": 0.4192611648758068,
+    "roc_auc": 0.6545833333333333,
+    "task": 0.6153948133642023,
+    "total": 0.6153948133642023
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.7472222222222222,
+    "pr_auc": 0.665286190776977,
+    "roc_auc": 0.8350925925925926,
+    "task": 0.4252221941947937,
+    "total": 0.4252221941947937
+  },
+  "wall_seconds": 56.2
+}

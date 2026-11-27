@@ -1,0 +1,59 @@
+{
+  "arm": "deft",
+  "best_epoch": 8,
+  "best_test_acc": 0.5989583333333333,
+  "best_val_acc": 0.7361111111111112,
+  "dataset": "MentalArithmetic",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.584375,
+    "pr_auc": 0.4567692504747522,
+    "recon": 0.018504256348718297,
+    "roc_auc": 0.6921875,
+    "style_cl": 0.3513670883395455,
+    "style_invar": 0.0011952851666137577,
+    "task": 0.9209111527963119,
+    "total": 1.0400020176714118,
+    "var_ratio": 0.48423520760102706
+  },
+  "launcher_edits": [
+    "dataset list reduced to MentalArithmetic",
+    "--subject_samples 8 added (subject-balanced sampler on)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "seed": 3,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759656,
+  "subject_samples": 8,
+  "summary_found": true,
+  "tag": "ss8-deft",
+  "test_at_best": {
+    "acc": 0.5989583333333333,
+    "pr_auc": 0.4057663775125819,
+    "recon": 0.04061818569898605,
+    "roc_auc": 0.6415624999999999,
+    "style_cl": 0.5174199245192788,
+    "style_invar": 0.0023751465646042066,
+    "task": 0.7849698803641579,
+    "total": 0.9451166196302934,
+    "var_ratio": 0.5580287759954279
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.7361111111111112,
+    "pr_auc": 0.7325569291602662,
+    "recon": 0.03976249694824219,
+    "roc_auc": 0.8831481481481482,
+    "style_cl": 0.5530923684438069,
+    "style_invar": 0.002006065573853751,
+    "task": 0.3931517084439596,
+    "total": 0.5606617947419484,
+    "var_ratio": 0.5605625549952189
+  },
+  "wall_seconds": 60.9
+}

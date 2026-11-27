@@ -1,57 +1,95 @@
-# DEFT (arXiv 2610.14497): first reproduction pass
+# DEFT (arXiv 2610.14497): reproduction report
 
-Status: **preliminary, no verdict yet** (2026-11-26). Twelve runs done; three open questions
-below have to be settled before a verdict is submitted.
+Date: 2026-11-26. 124 runs on Modal (A10G), about 4 GPU-hours.
+
+## Proposed verdict
+
+**Not reproduced with the released code.** The claim has two parts and its own criterion fails
+if either does:
+
+- **BCIC-IV-2a: falsified.** DEFT is *below* the Generic Adapter in every configuration we ran
+  (gain -0.02 to -0.06; 1 win in 8 seeds as released). The paper reports +0.077.
+- **MentalArith: supported in direction, smaller in size.** DEFT gains +0.043 over the Generic
+  Adapter (8 seeds, 7 wins) as released; the paper reports +0.070.
+
+Absolute numbers are below the paper's throughout (DEFT 0.397 vs 0.558 on BCIC-IV-2a; 0.675 vs
+0.729 on MentalArith), so the released launcher may differ from the configuration behind the
+paper's table. The verdict is about what the public code and checkpoint produce.
 
 ## What was run
 
-- Upstream code `github.com/wythedee/DEFT` at `875b95f`, run unmodified on Modal (A10G, torch 2.5.1).
-  `CBraMod/scripts/train_main.sh` with `MODE=baseline` (the Generic Adapter) and `MODE=deft`,
-  seeds 0-2, 20 epochs, best epoch chosen on validation. The only launcher edit: its dataset list
-  was cut to one dataset per run.
-- Backbone: the public CBraMod checkpoint (`hf.co/weighting666/CBraMod`, Apache-2.0).
-- Data prepared by the upstream preprocessing scripts. Splits match the paper's table exactly:
-  BCIC-IV-2a 2784/1152/1152 samples (5/2/2 subjects, test A08-A09), shape (22,4,200);
-  MentalArith 1247/240/220 (26/5/5 people), shape (20,5,200). No person is in two splits.
+- `github.com/wythedee/DEFT` at `875b95f`, unmodified, torch 2.5.1. `CBraMod/scripts/train_main.sh`,
+  `MODE=baseline` (Generic Adapter) and `MODE=deft`, 20 epochs, best epoch chosen on validation,
+  test balanced accuracy reported at that epoch. Each run's launcher edits are in its `metrics.json`.
+- Backbone: public CBraMod checkpoint (`hf.co/weighting666/CBraMod`, Apache-2.0).
+- Data from the upstream preprocessing scripts. Splits match the paper's table exactly:
+  BCIC-IV-2a 2784/1152/1152 samples, 5/2/2 subjects (test A08-A09); MentalArith 1247/240/220,
+  26/5/5 people. No person is in two splits.
+- Numbers checked against the paper (arXiv HTML, v1): DEFT and vanilla values confirmed in
+  Table 1; the Generic Adapter values come from a later table we could only read in summary.
 
-## Results (test balanced accuracy at the validation-selected epoch)
+## Results
 
-| dataset | arm | ours, mean ± sd (3 seeds) | per seed | paper |
-|---|---|---|---|---|
-| BCIC-IV-2a | DEFT | 0.4031 ± 0.0135 | 0.4184, 0.3976, 0.3932 | 0.5579 ± 0.0310 |
-| BCIC-IV-2a | Generic Adapter | 0.4308 ± 0.0377 | 0.3906, 0.4653, 0.4366 | 0.4806 ± 0.0403 |
-| MentalArith | DEFT | 0.6497 ± 0.0085 | 0.6594, 0.6438, 0.6458 | 0.7292 ± 0.0059 |
-| MentalArith | Generic Adapter | 0.6229 ± 0.0271 | 0.5948, 0.6250, 0.6490 | 0.6597 ± 0.0371 |
+Test balanced accuracy, mean ± sd over seeds. "wins" = seeds where DEFT beats the Generic Adapter.
+Criterion (from the claim): gain >= 0.03 and larger than either arm's seed sd.
 
-Gain of DEFT over the Generic Adapter: **-0.028** on BCIC-IV-2a (paper +0.077) and **+0.027**
-on MentalArith (paper +0.070). Neither meets the claim's criterion (gain >= 0.03 and larger than
-the seed sd). All four of our means are below the paper's.
+| dataset | configuration | seeds | Generic Adapter | DEFT | gain | wins | criterion |
+|---|---|---|---|---|---|---|---|
+| BCIC-IV-2a | as released (sampler off) | 8 | 0.4299 ± 0.0298 | 0.3968 ± 0.0132 | -0.0331 | 1/8 | not met |
+| BCIC-IV-2a | repeat of as released | 3 | 0.4563 ± 0.0596 | 0.3990 ± 0.0049 | -0.0573 | 0/3 | not met |
+| BCIC-IV-2a | sampler K=2 | 3 | 0.4164 ± 0.0311 | 0.3981 ± 0.0245 | -0.0182 | 2/3 | not met |
+| BCIC-IV-2a | sampler K=4 | 3 | 0.4225 ± 0.0273 | 0.3892 ± 0.0091 | -0.0333 | 0/3 | not met |
+| BCIC-IV-2a | sampler K=8 | 8 | 0.4490 ± 0.0380 | 0.3958 ± 0.0072 | -0.0532 | 1/8 | not met |
+| BCIC-IV-2a | random-init backbone | 3 | 0.3990 ± 0.0246 | 0.3819 ± 0.0063 | -0.0171 | 1/3 | not met |
+| BCIC-IV-2a | *paper* | 3 | 0.4806 | 0.5579 | +0.0773 | | |
+| MentalArithmetic | as released (sampler off) | 8 | 0.6316 ± 0.0338 | 0.6745 ± 0.0363 | +0.0428 | 7/8 | met |
+| MentalArithmetic | repeat of as released | 3 | 0.6142 ± 0.0301 | 0.6497 ± 0.0085 | +0.0354 | 2/3 | met |
+| MentalArithmetic | sampler K=2 | 3 | 0.6375 ± 0.0227 | 0.6476 ± 0.0341 | +0.0101 | 2/3 | not met |
+| MentalArithmetic | sampler K=4 | 3 | 0.6521 ± 0.0611 | 0.6858 ± 0.0658 | +0.0337 | 2/3 | not met |
+| MentalArithmetic | sampler K=8 | 8 | 0.6194 ± 0.0367 | 0.6543 ± 0.0410 | +0.0349 | 5/8 | not met |
+| MentalArithmetic | person-level ids | 3 | 0.6229 ± 0.0271 | 0.6608 ± 0.0241 | +0.0378 | 3/3 | met |
+| MentalArithmetic | person-level ids, sampler K=8 | 3 | 0.6358 ± 0.0592 | 0.6337 ± 0.0576 | -0.0021 | 2/3 | not met |
+| MentalArithmetic | random-init backbone | 3 | 0.5785 ± 0.0153 | 0.5771 ± 0.0467 | -0.0014 | 2/3 | not met |
+| MentalArithmetic | *paper* | 3 | 0.6597 | 0.7292 | +0.0695 | | |
 
-## Why this is not yet a verdict
+Same seed, same configuration, run twice (|difference| in test B-ACC):
+  BCIC-IV-2a generic_adapter: 0.0087, 0.0139, 0.0816
+  BCIC-IV-2a deft: 0.0234, 0.0000, 0.0113
+  MentalArithmetic generic_adapter: 0.0000, 0.0260, 0.0000
+  MentalArithmetic deft: 0.0000, 0.0000, 0.0000
 
-1. **Our baseline is low too.** The Generic Adapter is 0.05 (BCIC-IV-2a) and 0.04 (MentalArith)
-   below the paper's own number for it, so the released launcher may not be the paper's exact
-   configuration. `TRAINING.md` gives a range for one loss weight on CBraMod ("0.01-0.02"),
-   which suggests per-dataset settings that `train_main.sh` does not carry.
-2. **The claim is condensed.** The numbers come from the hackathon dataset, not yet checked
-   against the paper's table.
-3. **Three seeds, tiny test sets.** BCIC-IV-2a is tested on 2 people; seed sd is up to 0.04.
+## Findings
 
-## Things found on the way (to verify)
+1. **The released launcher leaves the subject-balanced sampler off.** The paper says a
+   subject-balanced sampler gives every anchor a same-subject positive; `train_main.sh` never
+   passes `--subject_samples` (default 0). Turning it on (2, 4 or 8 samples per subject) does
+   not help DEFT on BCIC-IV-2a and does not clearly help on MentalArith.
+2. **On MentalArith the "subject" id is a recording, and each recording has one class.**
+   Upstream stores `Subject00_1` (rest) and `Subject00_2` (task) as different subjects: 52 ids
+   for 26 people, each id tied to one label. Rebuilding the data with one id per person keeps
+   the gain with the sampler off (+0.038, 3/3 seeds) and loses it with the sampler on (-0.002),
+   so the confound is not what produces the released-configuration gain. Three seeds each.
+3. **DEFT's gain needs the pretrained backbone.** With a randomly initialised CBraMod the gain
+   is -0.017 (BCIC-IV-2a) and -0.001 (MentalArith).
+4. **Pretraining itself adds little on BCIC-IV-2a here.** Generic Adapter: 0.430 pretrained vs
+   0.399 random-init (3 seeds). On MentalArith: 0.632 vs 0.579.
+5. **BCIC-IV-2a is not repeatable at the seed level.** The same seed and configuration run twice
+   differs by up to 0.08 in balanced accuracy; MentalArith repeats exactly in 10 of 12 pairs.
+   The test set is two people. A 3-seed comparison on this split cannot resolve a 0.03 gap.
+6. `style_cl` is exactly 0.0 in validation and test on BCIC-IV-2a (non-zero on MentalArith);
+   not yet explained.
 
-- **MentalArith "subject" ids are recordings, and each recording has one label.** The upstream
-  preprocessing stores `subject = "Subject00_1"` (rest) or `"Subject00_2"` (task), and the label
-  is that suffix. Training sees 52 "subjects" for 26 people (`subject_confusion_num_subjects: 52`).
-  DEFT's style losses are keyed on this id, so on this dataset the style id determines the class.
-  Whether the paper's runs used the same ids is not known.
-- **`style_cl` is exactly 0.0 in validation and test on BCIC-IV-2a** (non-zero on MentalArith).
-  Training totals show the auxiliary losses are active; whether the contrastive term is active
-  in training on BCIC-IV-2a needs checking.
+## Corrections to our own runs
 
-## Next
+The first "random-init" batch was not random-init: removing `--use_pretrained_weights` has no
+effect because upstream defaults it to on. Those 12 runs are kept as `repeat-*` (exact repeats)
+and the control was rerun with `--no-use_pretrained_weights`; `train` now asserts from the log
+which branch ran.
 
-Check the paper's table and per-dataset hyperparameters; run vanilla fine-tuning
-(`finetune_standard.py`); random-init backbone control; MentalArith re-run with person-level
-subject ids; 5 more seeds on the arm pair.
+## Not done
 
-Compute so far: 12 runs of 1-2 minutes plus smoke tests and data preparation, under 1 GPU-hour.
+- Vanilla fine-tuning arm (the claim's second comparison).
+- The paper's exact Generic Adapter definition, read verbatim.
+- Asking the authors for the configuration behind Table 1. This is the obvious next step before
+  a "falsified" label is published; neither repository states a licence, so nothing of theirs is
+  redistributed here.

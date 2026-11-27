@@ -1,0 +1,48 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 10,
+  "best_test_acc": 0.3993055555555556,
+  "best_val_acc": 0.5425347222222222,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10G",
+  "last_test": {
+    "acc": 0.375,
+    "f1": 0.2887225054529752,
+    "kappa": 0.16666666666666663,
+    "task": 2.3893596993552313,
+    "total": 2.3893596993552313
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "--use_pretrained_weights removed (random-init backbone control)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "relabelled": "Launched as a random-init control, but the flag edit had no effect (upstream default is to load weights; the log shows load_state_dict). It is an exact repeat of the released configuration.",
+  "seed": 0,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759055,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "repeat-generic_adapter",
+  "test_at_best": {
+    "acc": 0.3993055555555556,
+    "f1": 0.3153810509213598,
+    "kappa": 0.19907407407407407,
+    "task": 2.0492010911305747,
+    "total": 2.0492010911305747
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.5425347222222222,
+    "f1": 0.5354700613365928,
+    "kappa": 0.3900462962962963,
+    "task": 1.4714028702841864,
+    "total": 1.4714028702841864
+  },
+  "wall_seconds": 112.9
+}

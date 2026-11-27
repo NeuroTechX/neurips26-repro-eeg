@@ -1,0 +1,48 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 4,
+  "best_test_acc": 0.5989583333333334,
+  "best_val_acc": 0.7833333333333333,
+  "dataset": "MentalArithmetic",
+  "gpu": "NVIDIA A10G",
+  "last_test": {
+    "acc": 0.6395833333333334,
+    "pr_auc": 0.6031603081007784,
+    "roc_auc": 0.7670833333333333,
+    "task": 1.1143341227011248,
+    "total": 1.1143341227011248
+  },
+  "launcher_edits": [
+    "dataset list reduced to MentalArithmetic",
+    "--use_pretrained_weights removed (random-init backbone control)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "relabelled": "Launched as a random-init control, but the flag edit had no effect (upstream default is to load weights; the log shows load_state_dict). It is an exact repeat of the released configuration.",
+  "seed": 1,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759056,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "repeat-generic_adapter",
+  "test_at_best": {
+    "acc": 0.5989583333333334,
+    "pr_auc": 0.4448829955266238,
+    "roc_auc": 0.6947916666666666,
+    "task": 0.7092673041603782,
+    "total": 0.7092673041603782
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.7833333333333333,
+    "pr_auc": 0.7246538372692367,
+    "roc_auc": 0.8560185185185184,
+    "task": 0.43429096341133117,
+    "total": 0.43429096341133117
+  },
+  "wall_seconds": 79.0
+}

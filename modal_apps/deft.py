@@ -26,6 +26,8 @@ DATASETS = {
     "BCIC-IV-2a": ("MI_BCI_IV_2a/processed_average", "preprocessing/preprocessing_bciciv2a.py"),
     "MentalArithmetic": ("STR_MentalArithmetic/processed_average", "preprocessing/preprocessing_stress.py"),
 }
+# MentalArith rebuilt with person-level subject ids (see prepare_person_ids)
+PERSON_REL = "STR_MentalArithmetic/processed_person_ids"
 # our arm name -> MODE in train_main.sh
 ARMS = {"generic_adapter": "baseline", "deft": "deft"}
 
@@ -133,7 +135,8 @@ def prepare(force: bool = False) -> dict:
 
 
 @app.function(gpu=GPU, volumes={MNT: VOL}, timeout=4 * 3600, cpu=8, memory=16384)
-def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: bool = False) -> dict:
+def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: bool = False,
+          subject_samples: int = 0, person_ids: bool = False) -> dict:
     """One run of upstream train_main.sh for one dataset, arm and seed."""
     import json
     import re
@@ -142,7 +145,8 @@ def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: b
 
     assert dataset in DATASETS and arm in ARMS
     VOL.reload()
-    tag = ("smoke-" if smoke else "") + ("randinit-" if random_init else "") + arm
+    tag = (("smoke-" if smoke else "") + ("randinit-" if random_init else "")
+           + (f"ss{subject_samples}-" if subject_samples else "") + ("person-" if person_ids else "") + arm)
     out_root = f"{RUNS}/deft/{tag}"
     variant = ARMS[arm]
     run_dir = Path(out_root) / "CBraMod" / variant / dataset / f"seed{seed}"
@@ -166,8 +170,20 @@ def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: b
         edits.append("--epochs 20 -> 1 (smoke test)")
     if random_init:
         assert "  --use_pretrained_weights\n" in script
-        script = script.replace("  --use_pretrained_weights\n", "")
-        edits.append("--use_pretrained_weights removed (random-init backbone control)")
+        # Removing the flag is not enough: upstream defaults it to True.
+        script = script.replace("  --use_pretrained_weights\n", "  --no-use_pretrained_weights\n")
+        edits.append("--use_pretrained_weights -> --no-use_pretrained_weights (random-init backbone control)")
+    if subject_samples:
+        # The paper states a subject-balanced sampler; the released launcher leaves it off (default 0).
+        assert "  --data_backend disentangle\n" in script
+        script = script.replace("  --data_backend disentangle\n",
+                                f"  --data_backend disentangle\n  --subject_samples {subject_samples}\n")
+        edits.append(f"--subject_samples {subject_samples} added (subject-balanced sampler on)")
+    if person_ids:
+        assert dataset == "MentalArithmetic" and PERSON_REL.split("/")[-1] != "processed_average"
+        assert "STR_MentalArithmetic/processed_average" in script
+        script = script.replace("STR_MentalArithmetic/processed_average", PERSON_REL)
+        edits.append("MentalArith LMDB rebuilt with one subject id per person (not per recording)")
     one = Path(f"{CBRAMOD}/scripts/_one_{dataset}_{arm}_{seed}.sh")
     one.write_text(script)
 
@@ -175,11 +191,15 @@ def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: b
     wall = run_logged(["bash", str(one)], log, cwd=CBRAMOD, env={
         "DATA_ROOT": LMDB, "OUTPUT_ROOT": out_root, "CBRAMOD_CKPT": CBRAMOD_CKPT,
         "SEEDS": str(seed), "MODE": variant, "GPU": "0", "PYTHON": "python"})
+    loaded = "load_state_dict(torch.load(param.foundation_dir" in log.read_text()
+    assert loaded != random_init, f"random_init={random_init} but pretrained weights loaded={loaded}"
     summary_path = run_dir / "summary.json"
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
     metrics = {
         "paper": "deft", "dataset": dataset, "arm": arm, "upstream_mode": variant, "seed": seed,
-        "smoke": smoke, "random_init": random_init, "launcher_edits": edits,
+        "smoke": smoke, "random_init": random_init, "subject_samples": subject_samples,
+        "person_ids": person_ids, "tag": tag, "launcher_edits": edits,
+        "pretrained_weights_loaded": loaded,
         "upstream_sha": DEFT_SHA, "gpu": gpu_name(), "wall_seconds": round(wall, 1),
         "started_unix": int(start),
         "select_best_by": summary.get("select_best_by"),
@@ -193,10 +213,67 @@ def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: b
     }
     write_json(run_dir / "metrics.json", metrics)
     # checkpoints are large and are derivatives of weights we may not redistribute
-    for p in run_dir.rglob("*.pth"):
+    for p in list(run_dir.rglob("*.pth")) + list(run_dir.rglob("*.pt")):
         p.unlink()
     VOL.commit()
     return metrics
+
+
+@app.function(volumes={MNT: VOL}, timeout=1800, cpu=4, memory=8192)
+def prepare_person_ids() -> dict:
+    """Rebuild the MentalArith LMDB with subject = person ("Subject00"), not recording ("Subject00_1").
+
+    Runs a patched copy of the upstream script: two string edits, nothing else.
+    """
+    import pickle
+    from pathlib import Path
+
+    import lmdb
+
+    VOL.reload()
+    out = Path(LMDB) / PERSON_REL
+    if not (out / "DONE").exists():
+        src = Path(f"{CBRAMOD}/preprocessing/preprocessing_stress.py").read_text()
+        a = "'subject': file[:-4],"
+        b = '"STR_MentalArithmetic", "processed_average"'
+        assert src.count(a) == 1 and src.count(b) == 1
+        src = src.replace(a, "'subject': file[:-4].split('_')[0],").replace(
+            b, '"STR_MentalArithmetic", "processed_person_ids"')
+        patched = Path(f"{CBRAMOD}/preprocessing/_stress_person_ids.py")
+        patched.write_text(src)
+        run_logged(["python", str(patched)], f"{RUNS}/deft/prepare_person_ids.log", cwd=CBRAMOD)
+        (out / "DONE").write_text(DEFT_SHA)
+    env = lmdb.open(str(out), readonly=True, lock=False)
+    with env.begin() as txn:
+        keys = pickle.loads(txn.get(b"__keys__"))
+        subs = {k: sorted({pickle.loads(txn.get(x.encode()))["subject"] for x in v}) for k, v in keys.items()}
+    env.close()
+    rep = {"samples": {k: len(v) for k, v in keys.items()}, "n_subject_ids": {k: len(v) for k, v in subs.items()}}
+    write_json(f"{RUNS}/deft/prepare_person_ids.json", rep)
+    VOL.commit()
+    return rep
+
+
+def _show(results):
+    for m in results:
+        print(m["tag"], m["dataset"], m["seed"], round(m["test_at_best"]["acc"], 4), f"{m['wall_seconds']}s")
+
+
+@app.local_entrypoint()
+def sampler(ks: str = "2,4,8", seeds: str = "0,1,2"):
+    """Both arms with the subject-balanced sampler on, as the paper describes."""
+    jobs = [(d, a, int(s), False, False, int(k), False)
+            for k in ks.split(",") for d in DATASETS for a in ARMS for s in seeds.split(",")]
+    _show(train.starmap(jobs))
+
+
+@app.local_entrypoint()
+def person(ks: str = "0,4", seeds: str = "0,1,2"):
+    """MentalArith with one subject id per person."""
+    print(prepare_person_ids.remote())
+    jobs = [("MentalArithmetic", a, int(s), False, False, int(k), True)
+            for k in ks.split(",") for a in ARMS for s in seeds.split(",")]
+    _show(train.starmap(jobs))
 
 
 @app.local_entrypoint()
@@ -219,15 +296,11 @@ def smoke():
 
 @app.local_entrypoint()
 def core(seeds: str = "0,1,2"):
-    """The claim: Generic Adapter vs DEFT, both datasets, seeds 0-2."""
-    jobs = [(d, a, int(s), False, False) for d in DATASETS for a in ARMS for s in seeds.split(",")]
-    for m in train.starmap(jobs):
-        print(m["dataset"], m["arm"], m["seed"], m["test_at_best"], f"{m['wall_seconds']}s")
+    """The claim as released: Generic Adapter vs DEFT, both datasets."""
+    _show(train.starmap([(d, a, int(s), False, False) for d in DATASETS for a in ARMS for s in seeds.split(",")]))
 
 
 @app.local_entrypoint()
 def randinit(seeds: str = "0,1,2"):
     """Control: the same two arms with a randomly initialised CBraMod backbone."""
-    jobs = [(d, a, int(s), False, True) for d in DATASETS for a in ARMS for s in seeds.split(",")]
-    for m in train.starmap(jobs):
-        print(m["dataset"], m["arm"], m["seed"], m["test_at_best"], f"{m['wall_seconds']}s")
+    _show(train.starmap([(d, a, int(s), False, True) for d in DATASETS for a in ARMS for s in seeds.split(",")]))

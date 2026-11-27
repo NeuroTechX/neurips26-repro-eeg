@@ -1,0 +1,46 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 17,
+  "best_test_acc": 0.6010416666666667,
+  "best_val_acc": 0.6944444444444444,
+  "dataset": "MentalArithmetic",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.6229166666666667,
+    "pr_auc": 0.551939878697408,
+    "roc_auc": 0.728125,
+    "task": 1.2033532391894948,
+    "total": 1.2033532391894948
+  },
+  "launcher_edits": [
+    "dataset list reduced to MentalArithmetic",
+    "--subject_samples 4 added (subject-balanced sampler on)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "random_init": false,
+  "seed": 2,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795758529,
+  "subject_samples": 4,
+  "summary_found": true,
+  "tag": "ss4-generic_adapter",
+  "test_at_best": {
+    "acc": 0.6010416666666667,
+    "pr_auc": 0.556107834749235,
+    "roc_auc": 0.72375,
+    "task": 1.2017539739608765,
+    "total": 1.2017539739608765
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.6944444444444444,
+    "pr_auc": 0.6596472983915699,
+    "roc_auc": 0.8275925925925927,
+    "task": 1.122101068496704,
+    "total": 1.122101068496704
+  },
+  "wall_seconds": 54.0
+}

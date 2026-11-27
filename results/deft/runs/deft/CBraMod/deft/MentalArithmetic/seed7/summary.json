@@ -1,0 +1,125 @@
+{
+  "downstream_dataset": "MentalArithmetic",
+  "dataset_name": "STR_MentalArithmetic",
+  "datasets_dir": "/vol/lmdb/STR_MentalArithmetic/processed_average",
+  "task_kind": "binary",
+  "selection": {
+    "select_best_by": "val",
+    "best_selection_value": 0.7611111111111111,
+    "fixed_selection_epoch": 0
+  },
+  "curriculum": {
+    "warmup_task_only_epochs": 0,
+    "warmup_task_only_no_bypass_epochs": 0,
+    "warmup_bypass_modules": true,
+    "warmup_exclude_from_selection": true
+  },
+  "data_config": {
+    "batch_size": 64,
+    "subject_samples": 0,
+    "num_workers": 8,
+    "seed": 7,
+    "dataloader_seed": 7,
+    "dropout": 0.1,
+    "train_shuffle": true
+  },
+  "model_config": {
+    "enable_mid_mlp": true,
+    "branch_impl": "gaussian",
+    "bypass_mid_mlp": false,
+    "bypass_content_proj": false,
+    "gaussian_num_transition_components": 16,
+    "gaussian_transition_hidden": 0,
+    "gaussian_remove_gate_init": -2.0,
+    "use_subject_confusion": false,
+    "subject_confusion_num_subjects": 52,
+    "subject_confusion_grl_lambda": 1.0
+  },
+  "codebook_config": {
+    "use_content_codebook": false,
+    "content_codebook_kind": "vq",
+    "content_codebook_use_global": true,
+    "content_codebook_use_local": true,
+    "content_codebook_shared": true,
+    "content_codebook_topk": 4,
+    "content_codebook_tau": 0.1,
+    "content_codebook_alpha_global": 0.1,
+    "content_codebook_alpha_local": 0.1,
+    "codebook_mode": "window",
+    "codebook_size": 32,
+    "task_use_quantized_content": false,
+    "recon_use_quantized_content": false,
+    "vq_beta": 0.25,
+    "vq_usage_temperature": 1.0
+  },
+  "loss_config": {
+    "lambda_task": 1.0,
+    "lambda_style_cl": 0.2,
+    "lambda_style_invar": 0.02,
+    "lambda_var_ratio": 0.1,
+    "lambda_rec": 0.02,
+    "lambda_gate_push": 0.0,
+    "lambda_subject_confusion": 0.0,
+    "lambda_vq": 0.1,
+    "lambda_vq_usage": 0.0,
+    "temperature": 0.07,
+    "var_ratio_r": 2.0,
+    "gate_push_target": 0.0,
+    "subject_confusion_grl_lambda": 1.0
+  },
+  "scheduler_config": {
+    "scheduler_total_epochs": 20,
+    "actual_epochs": 20
+  },
+  "best_test_acc": 0.7229166666666667,
+  "best_val_acc": 0.7611111111111111,
+  "best_epoch": 5,
+  "best_checkpoint": "/vol/runs/deft/deft/CBraMod/deft/MentalArithmetic/seed7/best_test_model.pt",
+  "feature_dump_paths": {},
+  "test_at_best": {
+    "task": 0.5704891475764188,
+    "style_cl": 0.5033853135325692,
+    "style_invar": 0.0019008882470767606,
+    "var_ratio": 0.08839902525598353,
+    "recon": 0.036435337974266575,
+    "total": 0.6807728127999739,
+    "acc": 0.7229166666666667,
+    "roc_auc": 0.7988541666666665,
+    "pr_auc": 0.6374722018519056
+  },
+  "val_at_best": {
+    "task": 0.5846834103266398,
+    "style_cl": 0.39197141528129575,
+    "style_invar": 0.0016189618967473508,
+    "var_ratio": 0.0622743667413791,
+    "recon": 0.03587967033187548,
+    "total": 0.6700550993283589,
+    "acc": 0.7611111111111111,
+    "roc_auc": 0.8719444444444444,
+    "pr_auc": 0.7095860889085291
+  },
+  "val_test_correlation": {},
+  "val_test_selection_debug": {},
+  "last_val": {
+    "task": 1.2466022491455078,
+    "style_cl": 0.2772151013215383,
+    "style_invar": 0.0016221490145350496,
+    "var_ratio": 0.009830718984206517,
+    "recon": 0.012509749953945477,
+    "total": 1.3033109744389852,
+    "acc": 0.7055555555555556,
+    "roc_auc": 0.8242592592592594,
+    "pr_auc": 0.6927636376490008
+  },
+  "last_test": {
+    "task": 1.1841556917537341,
+    "style_cl": 0.2822830173102292,
+    "style_invar": 0.0011607042767784812,
+    "var_ratio": 0.001973650714551861,
+    "recon": 0.012245489927855405,
+    "total": 1.2410777547142722,
+    "acc": 0.6458333333333334,
+    "roc_auc": 0.7376041666666666,
+    "pr_auc": 0.6106527228305081
+  }
+}

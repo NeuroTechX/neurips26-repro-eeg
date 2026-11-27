@@ -1,0 +1,59 @@
+{
+  "arm": "deft",
+  "best_epoch": 4,
+  "best_test_acc": 0.375,
+  "best_val_acc": 0.4574652777777778,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10G",
+  "last_test": {
+    "acc": 0.36979166666666663,
+    "f1": 0.29559667540649565,
+    "kappa": 0.1597222222222222,
+    "recon": 0.015346656191266246,
+    "style_cl": 0.0,
+    "style_invar": 0.8224819766150581,
+    "task": 1.7696999178992376,
+    "total": 1.7907416290707059,
+    "var_ratio": 0.04285141142706076
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "--use_pretrained_weights -> --no-use_pretrained_weights (random-init backbone control)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": false,
+  "random_init": true,
+  "seed": 0,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795760049,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "randinit-deft",
+  "test_at_best": {
+    "acc": 0.375,
+    "f1": 0.29860770697167754,
+    "kappa": 0.16666666666666663,
+    "recon": 0.06498139248126084,
+    "style_cl": 0.0,
+    "style_invar": 1.8891621496942308,
+    "task": 2.2940235800213284,
+    "total": 2.3971872528394065,
+    "var_ratio": 0.6408080127504137
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.4574652777777778,
+    "f1": 0.4489728289458326,
+    "kappa": 0.27662037037037035,
+    "recon": 0.06328035663399431,
+    "style_cl": 0.0,
+    "style_invar": 1.2117675377262964,
+    "task": 1.6044545438554552,
+    "total": 1.6916408671273127,
+    "var_ratio": 0.6168539027372996
+  },
+  "wall_seconds": 160.8
+}

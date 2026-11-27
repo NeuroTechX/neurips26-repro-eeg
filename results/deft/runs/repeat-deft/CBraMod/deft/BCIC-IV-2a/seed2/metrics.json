@@ -1,0 +1,60 @@
+{
+  "arm": "deft",
+  "best_epoch": 10,
+  "best_test_acc": 0.4045138888888889,
+  "best_val_acc": 0.5538194444444444,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10G",
+  "last_test": {
+    "acc": 0.3949652777777778,
+    "f1": 0.3151589966358278,
+    "kappa": 0.1932870370370371,
+    "recon": 0.004148082277323637,
+    "style_cl": 0.0,
+    "style_invar": 0.0018744564343554277,
+    "task": 2.0578968591160245,
+    "total": 2.05802188316981,
+    "var_ratio": 4.5856512669059965e-05
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "--use_pretrained_weights removed (random-init backbone control)"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "relabelled": "Launched as a random-init control, but the flag edit had no effect (upstream default is to load weights; the log shows load_state_dict). It is an exact repeat of the released configuration.",
+  "seed": 2,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759056,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "repeat-deft",
+  "test_at_best": {
+    "acc": 0.4045138888888889,
+    "f1": 0.3437492164051915,
+    "kappa": 0.2060185185185185,
+    "recon": 0.006958179175853729,
+    "style_cl": 0.0,
+    "style_invar": 0.0014626177273587221,
+    "task": 1.9479505485958524,
+    "total": 1.94814928372701,
+    "var_ratio": 0.00030323764723208215
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.5538194444444444,
+    "f1": 0.5487430464602986,
+    "kappa": 0.40509259259259256,
+    "recon": 0.004865572244549791,
+    "style_cl": 0.0,
+    "style_invar": 0.0013123994188693662,
+    "task": 1.3803197774622176,
+    "total": 1.3819648259215884,
+    "var_ratio": 0.015214521127442518
+  },
+  "wall_seconds": 164.4
+}

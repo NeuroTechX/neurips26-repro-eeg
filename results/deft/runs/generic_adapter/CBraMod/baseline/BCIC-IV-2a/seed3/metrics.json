@@ -1,0 +1,45 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 6,
+  "best_test_acc": 0.4618055555555555,
+  "best_val_acc": 0.5694444444444444,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.3993055555555556,
+    "f1": 0.33922465108220073,
+    "kappa": 0.19907407407407407,
+    "task": 1.8901458779970806,
+    "total": 1.8901458779970806
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a"
+  ],
+  "paper": "deft",
+  "person_ids": false,
+  "random_init": false,
+  "seed": 3,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795759293,
+  "subject_samples": 0,
+  "summary_found": true,
+  "tag": "generic_adapter",
+  "test_at_best": {
+    "acc": 0.4618055555555555,
+    "f1": 0.4244470434959457,
+    "kappa": 0.28240740740740744,
+    "task": 1.5996525353855557,
+    "total": 1.5996525353855557
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.5694444444444444,
+    "f1": 0.5643410558624969,
+    "kappa": 0.42592592592592593,
+    "task": 1.2664917276965246,
+    "total": 1.2664917276965246
+  },
+  "wall_seconds": 95.8
+}

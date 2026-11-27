@@ -1,0 +1,12 @@
+{
+  "n_subject_ids": {
+    "test": 5,
+    "train": 26,
+    "val": 5
+  },
+  "samples": {
+    "test": 220,
+    "train": 1247,
+    "val": 240
+  }
+}
