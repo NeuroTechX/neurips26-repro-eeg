@@ -1,0 +1,42 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 8,
+  "best_test_acc": 0.390625,
+  "best_val_acc": 0.5407986111111112,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.3506944444444444,
+    "f1": 0.26391305719073344,
+    "kappa": 0.1342592592592593,
+    "task": 2.4164488448037043,
+    "total": 2.4164488448037043
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a"
+  ],
+  "paper": "deft",
+  "random_init": false,
+  "seed": 0,
+  "select_best_by": null,
+  "smoke": false,
+  "started_unix": 1795756704,
+  "summary_found": true,
+  "test_at_best": {
+    "acc": 0.390625,
+    "f1": 0.3028895631933462,
+    "kappa": 0.1875,
+    "task": 2.036192092630598,
+    "total": 2.036192092630598
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.5407986111111112,
+    "f1": 0.5295552851043416,
+    "kappa": 0.3877314814814815,
+    "task": 1.4811491005950503,
+    "total": 1.4811491005950503
+  },
+  "wall_seconds": 98.8
+}
