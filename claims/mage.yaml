@@ -1,0 +1,19 @@
+paper: "MAGE: Towards Generalizable Multi-timescale EEG Representations"
+arxiv: "2611.09928"
+code: https://github.com/kietdoan/MAGE
+code_sha: 1dbbd533954148e4e903a07059a59a43892853c3
+code_licence: none stated
+checkpoint: ckpts/mage.ckpt (in the repository)
+source: hackathon dataset Neurips-2026-MLIntern-Repro/papers (claim condensed by its authors; check against the paper)
+claim: >
+  On PhysioNet-MI 4-class motor imagery with frozen pretrained encoders, MAGE (0.6M parameters)
+  reaches 62.31 +- 0.63 balanced accuracy and 49.78 +- 0.83 Cohen's kappa, versus 59.96 +- 0.86 and
+  46.66 +- 1.16 for the best baseline CSBrain (8.9M).
+metric: balanced accuracy and Cohen's kappa (%), std over 5 train/validation partitions, fixed test set
+reported: {mage: {bacc: [62.31, 0.63], kappa: [49.78, 0.83]}, csbrain: {bacc: [59.96, 0.86], kappa: [46.66, 1.16]}}
+falsification: >
+  MAGE's balanced accuracy does not exceed CSBrain's (published checkpoint, same protocol) by more
+  than about one fold std (~1 point), or MAGE falls below ~60% balanced accuracy.
+notes:
+  - The repository ships launchers for FACED and Sleep-EDFx only; the PhysioNet-MI command has to be
+    reconstructed from downstream/run_downstream_full.py and finetune_configs.py.

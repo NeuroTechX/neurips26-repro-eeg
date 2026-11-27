@@ -1,0 +1,27 @@
+paper: "DEFT: Disentanglement-Enhanced Fine-Tuning for EEG Foundation Models"
+arxiv: "2610.14497"
+code: https://github.com/wythedee/DEFT
+code_sha: 875b95fe729c07b8b20b69c1104651863f984682
+code_licence: none stated
+backbone_checkpoint: hf://weighting666/CBraMod/pretrained_weights.pth (Apache-2.0)
+source: hackathon dataset Neurips-2026-MLIntern-Repro/papers (claim condensed by its authors; check against the paper)
+claim: >
+  With the CBraMod backbone under subject-disjoint evaluation, DEFT reaches balanced accuracy
+  0.7292 +- 0.0059 on MentalArith. and 0.5579 +- 0.0310 on BCIC-IV-2a, beating a parameter-matched
+  Generic Adapter (0.6597 +- 0.0371, 0.4806 +- 0.0403) and vanilla fine-tuning
+  (0.6316 +- 0.0148, 0.4630 +- 0.0327).
+metric: test balanced accuracy, mean +- std over seeds 0-2
+reported:
+  MentalArithmetic: {deft: [0.7292, 0.0059], generic_adapter: [0.6597, 0.0371], vanilla: [0.6316, 0.0148]}
+  BCIC-IV-2a:       {deft: [0.5579, 0.0310], generic_adapter: [0.4806, 0.0403], vanilla: [0.4630, 0.0327]}
+falsification: >
+  Over 3 seeds on the paper's subject-disjoint splits, the mean B-ACC gain of DEFT over the Generic
+  Adapter on MentalArith. or on BCIC-IV-2a is below ~0.03 or not larger than the seed std of either arm.
+min_gain: 0.03
+splits:   # from upstream TRAINING.md and preprocessing scripts
+  BCIC-IV-2a: "train A01-A05, val A06-A07, test A08-A09 (5/2/2 subjects; 2784/1152/1152 samples)"
+  MentalArithmetic: "sorted EDF files [:52]/[52:62]/[62:] = 26/5/5 subjects; 1247/240/220 samples"
+arm_mapping:  # upstream CBraMod/scripts/train_main.sh
+  generic_adapter: "MODE=baseline (all DEFT losses 0, bypass_mid_mlp, bypass_content_proj)"
+  deft: "MODE=deft"
+  vanilla: "finetune_standard.py (to be confirmed)"

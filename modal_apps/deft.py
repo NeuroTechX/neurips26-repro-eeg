@@ -1,0 +1,233 @@
+"""DEFT (arXiv 2610.14497) on Modal: data preparation and the CBraMod training arms.
+
+Run from the repository root:
+    modal run -m modal_apps.deft::hello
+    modal run -m modal_apps.deft::prepare
+    modal run -m modal_apps.deft::smoke
+    modal run --detach -m modal_apps.deft::core
+
+Upstream scripts are run unmodified. The only edits are made to a temporary copy of
+CBraMod/scripts/train_main.sh: its dataset list is cut down to the one dataset asked for, and,
+for smoke tests and the random-init control, one flag is changed. Both are recorded per run.
+"""
+from __future__ import annotations
+
+import modal
+
+from modal_apps.common import (CKPT, DEFT_REPO, DEFT_SHA, GPU, LMDB, MNT, RAW, RUNS, VOL,
+                               clone_at, gpu_name, run_logged, write_json)
+
+SRC = "/opt/DEFT"
+CBRAMOD = f"{SRC}/CBraMod"
+CBRAMOD_CKPT = f"{CKPT}/cbramod/pretrained_weights.pth"
+
+# dataset key in train_main.sh -> (LMDB directory under EEG_PROCESSED_ROOT, preprocessing script)
+DATASETS = {
+    "BCIC-IV-2a": ("MI_BCI_IV_2a/processed_average", "preprocessing/preprocessing_bciciv2a.py"),
+    "MentalArithmetic": ("STR_MentalArithmetic/processed_average", "preprocessing/preprocessing_stress.py"),
+}
+# our arm name -> MODE in train_main.sh
+ARMS = {"generic_adapter": "baseline", "deft": "deft"}
+
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("git", "wget", "unzip")
+    .pip_install("torch==2.5.1", "torchvision==0.20.1")
+    .pip_install("einops", "h5py", "lmdb", "matplotlib", "mne", "numpy<2.3", "openpyxl", "pandas",
+                 "ptflops", "pyEDFlib", "scikit_learn", "scipy", "torchinfo", "tqdm", "umap_learn",
+                 "wandb", "huggingface_hub")
+    .run_commands(clone_at(DEFT_REPO, DEFT_SHA, SRC))
+    .env({"WANDB_MODE": "disabled", "EEG_DATASET_ROOT": RAW, "EEG_PROCESSED_ROOT": LMDB})
+)
+
+app = modal.App("repro-eeg-deft", image=image)
+
+
+@app.function(gpu=GPU, timeout=600)
+def hello() -> str:
+    import subprocess
+
+    import torch
+
+    smi = subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout
+    return f"torch {torch.__version__} cuda={torch.cuda.is_available()} gpu={gpu_name()}\n{smi}"
+
+
+@app.function(volumes={MNT: VOL}, timeout=3600, cpu=4, memory=8192)
+def prepare(force: bool = False) -> dict:
+    """Download raw data and the CBraMod checkpoint, then run upstream preprocessing into LMDB."""
+    import os
+    import pickle
+    from collections import Counter
+    from pathlib import Path
+
+    import lmdb
+
+    log = f"{RUNS}/deft/prepare.log"
+    report: dict = {}
+
+    # --- CBraMod checkpoint (Apache-2.0, hf.co/weighting666/CBraMod)
+    if not Path(CBRAMOD_CKPT).exists():
+        from huggingface_hub import hf_hub_download
+
+        hf_hub_download("weighting666/CBraMod", "pretrained_weights.pth",
+                        local_dir=str(Path(CBRAMOD_CKPT).parent))
+    report["cbramod_ckpt_bytes"] = Path(CBRAMOD_CKPT).stat().st_size
+
+    # --- BCIC-IV-2a (BNCI 2014-001), the .mat release the upstream script reads
+    d2a = Path(f"{RAW}/MI_BCI_IV_2a/MI_BCIC_IV2a_mat")
+    d2a.mkdir(parents=True, exist_ok=True)
+    for s in range(1, 10):
+        for sess in "TE":
+            f = d2a / f"A0{s}{sess}.mat"
+            if not f.exists():
+                run_logged(["wget", "-q", "-O", str(f),
+                            f"https://bnci-horizon-2020.eu/database/data-sets/001-2014/A0{s}{sess}.mat"], log)
+
+    # --- PhysioNet "EEG During Mental Arithmetic Tasks" 1.0.0
+    dma = Path(f"{RAW}/STR_01_MentalArithmetic")
+    if not (dma / "eeg-during-mental-arithmetic-tasks-1.0.0").exists():
+        dma.mkdir(parents=True, exist_ok=True)
+        z = dma / "eegmat.zip"
+        run_logged(["wget", "-q", "-O", str(z),
+                    "https://physionet.org/static/published-projects/eegmat/"
+                    "eeg-during-mental-arithmetic-tasks-1.0.0.zip"], log)
+        run_logged(["unzip", "-q", "-o", str(z), "-d", str(dma)], log)
+        z.unlink()
+    VOL.commit()
+
+    # --- upstream preprocessing, then check what it produced
+    for name, (rel, script) in DATASETS.items():
+        db_dir = Path(LMDB) / rel
+        done = db_dir / "DONE"
+        if force and db_dir.exists():
+            import shutil
+
+            shutil.rmtree(db_dir)
+        if not done.exists():
+            run_logged(["python", script], log, cwd=CBRAMOD)
+            done.write_text(DEFT_SHA)
+        env = lmdb.open(str(db_dir), readonly=True, lock=False)
+        with env.begin() as txn:
+            keys = pickle.loads(txn.get(b"__keys__"))
+            counts = {k: len(v) for k, v in keys.items()}
+            subjects = {}
+            shape = None
+            for split, ks in keys.items():
+                subs = Counter()
+                for k in ks:
+                    rec = pickle.loads(txn.get(k.encode()))
+                    # mental arithmetic stores the file stem ("Subject00_1"); the subject is its prefix
+                    subs[str(rec["subject"]).split("_")[0]] += 1
+                    shape = tuple(rec["sample"].shape)
+                subjects[split] = sorted(subs)
+        env.close()
+        overlap = (set(subjects["train"]) & set(subjects["test"])) | (set(subjects["val"]) & set(subjects["test"])) \
+            | (set(subjects["train"]) & set(subjects["val"]))
+        report[name] = {"samples": counts, "sample_shape": shape, "subjects": subjects,
+                        "subject_overlap": sorted(overlap)}
+        assert not overlap, f"{name}: subjects shared between splits: {overlap}"
+    write_json(f"{RUNS}/deft/prepare.json", report)
+    VOL.commit()
+    return report
+
+
+@app.function(gpu=GPU, volumes={MNT: VOL}, timeout=4 * 3600, cpu=8, memory=16384)
+def train(dataset: str, arm: str, seed: int, smoke: bool = False, random_init: bool = False) -> dict:
+    """One run of upstream train_main.sh for one dataset, arm and seed."""
+    import json
+    import re
+    import time
+    from pathlib import Path
+
+    assert dataset in DATASETS and arm in ARMS
+    VOL.reload()
+    tag = ("smoke-" if smoke else "") + ("randinit-" if random_init else "") + arm
+    out_root = f"{RUNS}/deft/{tag}"
+    variant = ARMS[arm]
+    run_dir = Path(out_root) / "CBraMod" / variant / dataset / f"seed{seed}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    log = run_dir / "log.txt"
+
+    # A filtered copy of the upstream launcher: keep only this dataset's line in its dataset list.
+    src = Path(f"{CBRAMOD}/scripts/train_main.sh").read_text()
+    edits = []
+    keep = []
+    for line in src.splitlines():
+        if re.match(r"^[A-Za-z0-9-]+\|[A-Za-z0-9_]+\|", line) and not line.startswith(dataset + "|"):
+            continue
+        keep.append(line)
+    script = "\n".join(keep) + "\n"
+    assert script.count(f"\n{dataset}|") == 1, "dataset line not found in train_main.sh"
+    edits.append(f"dataset list reduced to {dataset}")
+    if smoke:
+        assert "--epochs 20" in script
+        script = script.replace("--epochs 20", "--epochs 1")
+        edits.append("--epochs 20 -> 1 (smoke test)")
+    if random_init:
+        assert "  --use_pretrained_weights\n" in script
+        script = script.replace("  --use_pretrained_weights\n", "")
+        edits.append("--use_pretrained_weights removed (random-init backbone control)")
+    one = Path(f"{CBRAMOD}/scripts/_one_{dataset}_{arm}_{seed}.sh")
+    one.write_text(script)
+
+    start = time.time()
+    wall = run_logged(["bash", str(one)], log, cwd=CBRAMOD, env={
+        "DATA_ROOT": LMDB, "OUTPUT_ROOT": out_root, "CBRAMOD_CKPT": CBRAMOD_CKPT,
+        "SEEDS": str(seed), "MODE": variant, "GPU": "0", "PYTHON": "python"})
+    summary_path = run_dir / "summary.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+    metrics = {
+        "paper": "deft", "dataset": dataset, "arm": arm, "upstream_mode": variant, "seed": seed,
+        "smoke": smoke, "random_init": random_init, "launcher_edits": edits,
+        "upstream_sha": DEFT_SHA, "gpu": gpu_name(), "wall_seconds": round(wall, 1),
+        "started_unix": int(start),
+        "select_best_by": summary.get("select_best_by"),
+        "best_epoch": summary.get("best_epoch"),
+        "best_val_acc": summary.get("best_val_acc"),
+        "best_test_acc": summary.get("best_test_acc"),
+        "test_at_best": summary.get("test_at_best"),
+        "val_at_best": summary.get("val_at_best"),
+        "last_test": summary.get("last_test"),
+        "summary_found": summary_path.exists(),
+    }
+    write_json(run_dir / "metrics.json", metrics)
+    # checkpoints are large and are derivatives of weights we may not redistribute
+    for p in run_dir.rglob("*.pth"):
+        p.unlink()
+    VOL.commit()
+    return metrics
+
+
+@app.local_entrypoint()
+def prep(force: bool = False):
+    """Prepare data on the Volume and print the split report."""
+    import json
+
+    print(hello.remote().splitlines()[0])
+    print(json.dumps(prepare.remote(force), indent=1))
+
+
+@app.local_entrypoint()
+def smoke():
+    """One epoch of each arm on each dataset, to prove the path end to end."""
+    jobs = [(d, a, 0, True, False) for d in DATASETS for a in ARMS]
+    for m in train.starmap(jobs):
+        print(m["dataset"], m["arm"], "summary_found=", m["summary_found"],
+              "test_at_best=", m["test_at_best"], f"{m['wall_seconds']}s")
+
+
+@app.local_entrypoint()
+def core(seeds: str = "0,1,2"):
+    """The claim: Generic Adapter vs DEFT, both datasets, seeds 0-2."""
+    jobs = [(d, a, int(s), False, False) for d in DATASETS for a in ARMS for s in seeds.split(",")]
+    for m in train.starmap(jobs):
+        print(m["dataset"], m["arm"], m["seed"], m["test_at_best"], f"{m['wall_seconds']}s")
+
+
+@app.local_entrypoint()
+def randinit(seeds: str = "0,1,2"):
+    """Control: the same two arms with a randomly initialised CBraMod backbone."""
+    jobs = [(d, a, int(s), False, True) for d in DATASETS for a in ARMS for s in seeds.split(",")]
+    for m in train.starmap(jobs):
+        print(m["dataset"], m["arm"], m["seed"], m["test_at_best"], f"{m['wall_seconds']}s")
