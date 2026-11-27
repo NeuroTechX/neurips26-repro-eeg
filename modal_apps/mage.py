@@ -119,9 +119,7 @@ def train(seed: int, arm: str = "pretrained", epochs: int = 50) -> dict:
     for f in out.rglob("summary.csv"):
         with open(f, newline="") as fh:
             rows += list(csv.DictReader(fh))
-    want = "1" if arm == "pretrained" else "0"
-    got = {str(r.get("load_pretrained")) for r in rows if r.get("val_fold_id") != "MEAN"}
-    assert got == {want}, f"arm={arm} but summary.csv says load_pretrained={got}"
+    _check_arm(arm, rows)
     for p in list(out.rglob("*.ckpt")) + list(out.rglob("*.pt")) + list(out.rglob("*.pth")):
         p.unlink()
     metrics = {"paper": "mage", "arm": arm, "tag": tag, "seed": seed, "epochs": epochs,
@@ -132,8 +130,58 @@ def train(seed: int, arm: str = "pretrained", epochs: int = 50) -> dict:
     return metrics
 
 
+def _check_arm(arm: str, rows: list) -> None:
+    """summary.csv records whether encoder weights were loaded; it must agree with the arm."""
+    truthy = {"1", "true", "True"}
+    got = {str(r.get("load_pretrained")) in truthy for r in rows if r.get("val_fold_id") != "MEAN"}
+    assert got == {arm == "pretrained"}, f"arm={arm} but summary.csv says load_pretrained={got}"
+
+
+@app.function(volumes={MNT: VOL}, timeout=1800)
+def collect() -> list:
+    """Build metrics.json for finished runs that lack one (their summary.csv is on the Volume)."""
+    import csv
+    from pathlib import Path
+
+    VOL.reload()
+    out = []
+    for arm in ("pretrained", "random_init"):
+        for d in sorted(Path(f"{RUNS}/mage/{arm}").glob("seed*")):
+            rows = []
+            for f in d.rglob("summary.csv"):
+                with open(f, newline="") as fh:
+                    rows += list(csv.DictReader(fh))
+            folds = [r for r in rows if r.get("val_fold_id") != "MEAN"]
+            if len(folds) != 4:
+                out.append({"tag": arm, "seed": int(d.name[4:]), "rows": [], "wall_seconds": None,
+                            "incomplete": f"{len(folds)} of 4 folds"})
+                continue
+            _check_arm(arm, rows)
+            for p in list(d.rglob("*.ckpt")) + list(d.rglob("*.pt")) + list(d.rglob("*.pth")):
+                p.unlink()
+            m = {"paper": "mage", "arm": arm, "tag": arm, "seed": int(d.name[4:]), "epochs": 50,
+                 "upstream_sha": MAGE_SHA, "reconstructed_command": True, "rows": rows,
+                 "wall_seconds": None, "collected_after_the_fact": True}
+            write_json(d / "metrics.json", m)
+            out.append(m)
+    VOL.commit()
+    return out
+
+
+@app.local_entrypoint()
+def gather():
+    res = collect.remote()
+    for m in res:
+        if m.get("incomplete"):
+            print(m["tag"], m["seed"], "INCOMPLETE", m["incomplete"])
+    _show([m for m in res if not m.get("incomplete")])
+
+
 def _show(results):
     for m in results:
+        if isinstance(m, Exception):
+            print("FAILED:", repr(m)[:300])
+            continue
         for r in m["rows"]:
             print(m["tag"], m["seed"], r.get("val_fold_id"), r.get("test_balanced_accuracy"),
                   r.get("test_cohen_kappa"), f"{m['wall_seconds']}s")
@@ -156,3 +204,10 @@ def core(seeds: str = "100,101,102"):
     """Released checkpoint and the random-init control, three seeds each."""
     jobs = [(int(s), a, 50) for a in ("pretrained", "random_init") for s in seeds.split(",")]
     _show(train.starmap(jobs))
+
+
+@app.local_entrypoint()
+def rerun(jobs: str = "pretrained:101,pretrained:102,random_init:100,random_init:101,random_init:102"):
+    """Run a named list of arm:seed jobs."""
+    _show(train.starmap([(int(j.split(":")[1]), j.split(":")[0], 50) for j in jobs.split(",")],
+                        return_exceptions=True))

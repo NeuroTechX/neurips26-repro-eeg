@@ -7,7 +7,7 @@ NeuroTechX review "Deep Learning for EEG Analysis, 2019-2026"
 | paper | claim file | status | report |
 |---|---|---|---|
 | DEFT (arXiv 2610.14497) | `claims/deft.yaml` | 124 runs; proposed verdict: not reproduced with the released code | `REPORT_deft.md` |
-| MAGE (arXiv 2611.09928) | `claims/mage.yaml` | not started | |
+| MAGE (arXiv 2611.09928) | `claims/mage.yaml` | 6 runs; proposed verdict: partly reproduced, CSBrain comparison untested | `REPORT_mage.md` |
 
 Upstream code is cloned at pinned commits inside the Modal images and is not included here
 (neither repository states a licence). Run logs and metrics are in `results/`.
