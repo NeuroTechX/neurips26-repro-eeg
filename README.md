@@ -58,7 +58,8 @@ checkpoints produce, not about the papers' unreleased configurations.
     modal run -m modal_apps.csbrain::prep   # then ::feats, ::core and ::anchor
     python analysis/csbrain_table.py        # CSBrain on MAGE's folds
 
-Compute used: about 5.4 GPU-hours for the 221 DEFT runs 3.0 for the 6 MAGE runs and 8.6 for the CSBrain arm, on NVIDIA
+Compute used: about 5.4 GPU-hours for the 221 DEFT runs, 3.0 for the 6 MAGE runs and 8.6 for the
+CSBrain arm, on NVIDIA
 A10/A10G instances (summed from the recorded wall times; data preparation not included).
 
 ## Licence and upstream code
