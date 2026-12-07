@@ -3,7 +3,7 @@ DRAFT, not posted. For github.com/wythedee/DEFT (new issue). Morgan posts it.
 Title: Reproducing Table 1 (CBraMod, BCIC-IV-2a / MentalArith): which configuration?
 
 Thanks for releasing the code. I am reproducing the CBraMod rows of the main table for
-BCIC-IV-2a and MentalArith as part of the NeurIPS 2026 reproduction hackathon, using this
+BCIC-IV-2a and MentalArith, using this
 repository at 875b95f and the public CBraMod checkpoint (hf.co/weighting666/CBraMod).
 
 The data preparation matches your table exactly (BCIC-IV-2a 2784/1152/1152, MentalArith
@@ -31,7 +31,8 @@ Could you help me find what differs from the runs behind the table?
 4. In `preprocessing_stress.py` the `subject` field is the file stem (`Subject00_1`,
    `Subject00_2`), so the two recordings of one person are different subjects (52 ids for 26
    people) and each id has a single label. Is that intended for the style losses?
-5. On BCIC-IV-2a `style_cl` is 0.0 in validation and test in every run. Is that expected?
+5. Appendix F.2 says the Generic Adapter is parameter-matched and uses the subject-balanced
+   sampler. Does `MODE=baseline` have the same parameter count as `MODE=deft`?
 6. Same-seed reruns on BCIC-IV-2a differ by up to 0.08 B-ACC on our hardware (A10G, torch 2.5.1).
    Which torch / CUDA versions did you use, and were your runs deterministic?
 

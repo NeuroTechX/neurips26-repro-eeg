@@ -32,7 +32,7 @@ public code and checkpoint produce.
   BCIC-IV-2a 2784/1152/1152 samples, 5/2/2 subjects (test A08-A09); MentalArith 1247/240/220,
   26/5/5 people. No person is in two splits.
 - Numbers checked against the paper (arXiv HTML, v1): DEFT and vanilla values confirmed in
-  Table 1; the Generic Adapter values come from a later table we could only read in summary.
+  Table 1; the Generic Adapter values are from Table 15 (Appendix F.2).
 
 ## Results
 
@@ -87,8 +87,25 @@ Same seed, same configuration, run twice (|difference| in test B-ACC):
 5. **BCIC-IV-2a is not repeatable at the seed level.** The same seed and configuration run twice
    differs by up to 0.08 in balanced accuracy; MentalArith repeats exactly in 10 of 12 pairs.
    The test set is two people. A 3-seed comparison on this split cannot resolve a 0.03 gap.
-6. `style_cl` is exactly 0.0 in validation and test on BCIC-IV-2a (non-zero on MentalArith);
-   not yet explained.
+6. **`style_cl` reads exactly 0.0 in validation and test on BCIC-IV-2a because of how the
+   evaluation batches fall, not because the loss is off.** The evaluation loaders are not
+   shuffled, and each validation and test subject has 576 windows, exactly 9 batches of 64. If
+   the windows are stored subject by subject, as the exact zero in every run indicates, each
+   evaluation batch holds one subject. The
+   InfoNCE term then has positives and no negatives and evaluates to 0. On MentalArith the
+   per-recording ids do not align with batches, so the value is non-zero. Training batches are
+   shuffled across the 5 training subjects, and the logged training total exceeds the task loss
+   (1.686 against 1.385 at epoch 1, seed 0), so the auxiliary losses are active in training.
+   The per-term training value of `style_cl` is not logged; this is inferred from the code
+   (`InfoNCELoss` in `disentangle_v7/model.py`) and the split sizes. It does not explain why
+   DEFT underperforms on this dataset.
+7. **The paper's Generic Adapter uses the subject-balanced sampler; the released baseline
+   launcher does not.** Appendix F.2 defines the Generic Adapter as a parameter-matched MLP
+   between backbone and classifier that keeps the task loss and shares DEFT's split, sampler
+   and backbone update policy. `MODE=baseline` in `train_main.sh` runs with the sampler off and
+   passes `--bypass_mid_mlp --bypass_content_proj`; whether that is the parameter-matched
+   control of the paper is one of the questions in the issue draft. The paper's Generic Adapter
+   and DEFT values in our tables are from its Table 15, now read directly.
 
 ## Corrections to our own runs
 
@@ -101,7 +118,9 @@ which branch ran.
 
 - Vanilla was run with a reconstructed command (upstream ships no launcher for it):
   `finetune_v7.py --data_backend standard` with the shared hyperparameters of `train_main.sh`.
-- The paper's exact Generic Adapter definition, read verbatim.
+- Counting parameters in the `MODE=baseline` and `MODE=deft` models, to test whether the released
+  baseline is parameter-matched as the paper's Generic Adapter is.
+- A comparison with more than two test subjects on BCIC-IV-2a (finding 5).
 - Asking the authors for the configuration behind Table 1. This is the obvious next step before
   a "falsified" label is published; neither repository states a licence, so nothing of theirs is
   redistributed here.

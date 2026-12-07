@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite this repository."
+title: "Reproductions of NeurIPS 2026 EEG foundation-model claims (DEFT, MAGE)"
+type: software
+authors:
+  - family-names: Hough
+    given-names: Morgan
+license: MIT
+date-released: "2026-12-07"
