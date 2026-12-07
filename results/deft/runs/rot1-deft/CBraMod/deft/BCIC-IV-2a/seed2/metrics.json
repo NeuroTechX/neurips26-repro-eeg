@@ -1,0 +1,82 @@
+{
+  "arm": "deft",
+  "best_epoch": 9,
+  "best_test_acc": 0.5694444444444444,
+  "best_val_acc": 0.4839015151515151,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.5425347222222222,
+    "f1": 0.5312359828111001,
+    "kappa": 0.3900462962962963,
+    "recon": 0.0015022834931086334,
+    "style_cl": 0.0,
+    "style_invar": 0.0011133613685766857,
+    "task": 1.3548492193222046,
+    "total": 1.3556270566251543,
+    "var_ratio": 0.0072551133214599555
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation 1"
+  ],
+  "paper": "deft",
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "rotation": 1,
+  "seed": 2,
+  "select_best_by": null,
+  "smoke": false,
+  "split": {
+    "samples": {
+      "test": 1152,
+      "train": 2880,
+      "val": 1056
+    },
+    "subjects": {
+      "test": [
+        "A02",
+        "A03"
+      ],
+      "train": [
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A01"
+      ],
+      "val": [
+        "A04",
+        "A05"
+      ]
+    }
+  },
+  "started_unix": 1796664417,
+  "summary_found": true,
+  "tag": "rot1-deft",
+  "test_at_best": {
+    "acc": 0.5694444444444444,
+    "f1": 0.5669351353818922,
+    "kappa": 0.42592592592592593,
+    "recon": 0.0038436104983298313,
+    "style_cl": 0.0,
+    "style_invar": 0.0013402161291903919,
+    "task": 1.2187632156742945,
+    "total": 1.2306327455573611,
+    "var_ratio": 0.1176585518858499
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.4839015151515151,
+    "f1": 0.4577428974744096,
+    "kappa": 0.31186868686868685,
+    "recon": 0.0040616656258476505,
+    "style_cl": 0.02592957561666315,
+    "style_invar": 0.0016035772542553868,
+    "task": 1.4769709579872363,
+    "total": 1.4995107434012673,
+    "var_ratio": 0.17240568860010666
+  },
+  "wall_seconds": 123.1
+}

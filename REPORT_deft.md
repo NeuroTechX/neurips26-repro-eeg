@@ -9,6 +9,8 @@ if either does:
 
 - **BCIC-IV-2a: falsified.** DEFT is *below* the Generic Adapter in every configuration we ran
   (gain -0.02 to -0.06; 1 win in 8 seeds as released). The paper reports +0.077.
+  Rotating the test pair over all nine subjects gives the same answer: −0.028, below the
+  Generic Adapter in 9 of 9 rotations.
 - **MentalArith: supported in direction, smaller in size.** DEFT gains +0.043 over the Generic
   Adapter (8 seeds, 7 wins) as released; the paper reports +0.070.
 
@@ -69,6 +71,42 @@ Same seed, same configuration, run twice (|difference| in test B-ACC):
   MentalArithmetic generic_adapter: 0.0000, 0.0260, 0.0000
   MentalArithmetic deft: 0.0000, 0.0000, 0.0000
 
+## Subject rotation on BCIC-IV-2a
+
+The paper's split tests on two people, which finding 5 shows is too few to resolve the claimed
+gap. To get a comparison that can, the split was rotated over all nine subjects: rotation *r*
+tests on subjects *r* and *r*+1, validates on the next two and trains on the other five, so the
+5/2/2 structure is kept and every subject is tested twice. Samples are the upstream ones,
+regrouped; launchers and hyperparameters are unchanged. 9 rotations x 3 arms x 3 seeds = 81 runs
+(`modal run -m modal_apps.deft::rotation`, tables from `analysis/rotation.py`).
+
+Test balanced accuracy, mean over 3 seeds:
+
+| rotation | test subjects | seeds | vanilla | Generic Adapter | DEFT | DEFT - GA | DEFT - vanilla |
+|---|---|---|---|---|---|---|---|
+| 0 | A01+A02 | 3 | 0.5014 | 0.5012 | 0.4488 | -0.0524 | -0.0527 |
+| 1 | A02+A03 | 3 | 0.6183 | 0.5932 | 0.5425 | -0.0506 | -0.0758 |
+| 2 | A03+A04 | 3 | 0.5764 | 0.5515 | 0.5414 | -0.0101 | -0.0350 |
+| 3 | A04+A05 | 3 | 0.4526 | 0.4391 | 0.4205 | -0.0186 | -0.0322 |
+| 4 | A05+A06 | 3 | 0.4676 | 0.4676 | 0.4549 | -0.0127 | -0.0127 |
+| 5 | A06+A07 | 3 | 0.5613 | 0.5556 | 0.5379 | -0.0177 | -0.0234 |
+| 6 | A07+A08 | 3 | 0.5801 | 0.5495 | 0.5122 | -0.0373 | -0.0680 |
+| 7 | A08+A09 | 3 | 0.5211 | 0.4971 | 0.4468 | -0.0503 | -0.0744 |
+| 8 | A09+A01 | 3 | 0.5211 | 0.5139 | 0.5093 | -0.0046 | -0.0119 |
+
+Over the 27 (rotation, seed) pairs: vanilla 0.533, Generic Adapter 0.519, DEFT 0.491.
+
+- **DEFT − Generic Adapter: −0.028** (95% interval −0.040 to −0.016, bootstrap over rotations).
+  DEFT is ahead in 4 of 27 runs and in 0 of 9 rotations. The paper reports +0.077.
+- **DEFT − vanilla: −0.043** (95% interval −0.058 to −0.027). DEFT is ahead in 2 of 27 runs and
+  in 0 of 9 rotations. The paper reports +0.095.
+
+So the BCIC-IV-2a result does not depend on the two test subjects of the paper's split: with the
+released code, DEFT is below both baselines whichever pair is held out. Limits: adjacent rotations
+share a test subject, so the nine are not independent and the interval is somewhat too narrow;
+rotation 7 has the paper's test pair but different validation and training subjects, so it is
+not the paper's split; the vanilla command is reconstructed, as above.
+
 ## Findings
 
 1. **The released launcher leaves the subject-balanced sampler off.** The paper says a
@@ -120,7 +158,6 @@ which branch ran.
   `finetune_v7.py --data_backend standard` with the shared hyperparameters of `train_main.sh`.
 - Counting parameters in the `MODE=baseline` and `MODE=deft` models, to test whether the released
   baseline is parameter-matched as the paper's Generic Adapter is.
-- A comparison with more than two test subjects on BCIC-IV-2a (finding 5).
 - Asking the authors for the configuration behind Table 1. This is the obvious next step before
   a "falsified" label is published; neither repository states a licence, so nothing of theirs is
   redistributed here.

@@ -1,0 +1,96 @@
+
+$ python finetune_v7.py --data_backend standard --cuda 0 --epochs 20 --batch_size 64 --num_workers 8 --lr 1e-4 --weight_decay 0.05 --optimizer AdamW --dropout 0.1 --label_smoothing 0.1 --multi_lr --no-frozen --use_pretrained_weights --foundation_dir /vol/ckpt/cbramod/pretrained_weights.pth --seed 0 --downstream_dataset BCIC-IV-2a --dataset_name MI_BCI_IV_2a --datasets_dir /tmp/rot5/MI_BCI_IV_2a/processed_average --num_of_classes 4 --classifier all_patch_reps --model_dir /vol/runs/deft/rot5-vanilla/CBraMod/vanilla/BCIC-IV-2a/seed0
+/opt/DEFT/CBraMod/models/model_for_bciciv2a.py:17: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.backbone.load_state_dict(torch.load(param.foundation_dir, map_location=map_location))
+2784 1152 1152
+5088
+Model(
+  (backbone): CBraMod(
+    (patch_embedding): PatchEmbedding(
+      (positional_encoding): Sequential(
+        (0): Conv2d(200, 200, kernel_size=(19, 7), stride=(1, 1), padding=(9, 3), groups=200)
+      )
+      (proj_in): Sequential(
+        (0): Conv2d(1, 25, kernel_size=(1, 49), stride=(1, 25), padding=(0, 24))
+        (1): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (2): GELU(approximate='none')
+        (3): Conv2d(25, 25, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1))
+        (4): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (5): GELU(approximate='none')
+        (6): Conv2d(25, 25, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1))
+        (7): GroupNorm(5, 25, eps=1e-05, affine=True)
+        (8): GELU(approximate='none')
+      )
+      (spectral_proj): Sequential(
+        (0): Linear(in_features=101, out_features=200, bias=True)
+        (1): Dropout(p=0.1, inplace=False)
+      )
+    )
+    (encoder): TransformerEncoder(
+      (layers): ModuleList(
+        (0-11): 12 x TransformerEncoderLayer(
+          (self_attn_s): MultiheadAttention(
+            (out_proj): NonDynamicallyQuantizableLinear(in_features=100, out_features=100, bias=True)
+          )
+          (self_attn_t): MultiheadAttention(
+            (out_proj): NonDynamicallyQuantizableLinear(in_features=100, out_features=100, bias=True)
+          )
+          (linear1): Linear(in_features=200, out_features=800, bias=True)
+          (dropout): Dropout(p=0.1, inplace=False)
+          (linear2): Linear(in_features=800, out_features=200, bias=True)
+          (norm1): LayerNorm((200,), eps=1e-05, elementwise_affine=True)
+          (norm2): LayerNorm((200,), eps=1e-05, elementwise_affine=True)
+          (dropout1): Dropout(p=0.1, inplace=False)
+          (dropout2): Dropout(p=0.1, inplace=False)
+        )
+      )
+    )
+    (proj_out): Identity()
+  )
+  (classifier): Sequential(
+    (0): Rearrange('b c s d -> b (c s d)')
+    (1): Linear(in_features=17600, out_features=800, bias=True)
+    (2): ELU(alpha=1.0)
+    (3): Dropout(p=0.1, inplace=False)
+    (4): Linear(in_features=800, out_features=200, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Dropout(p=0.1, inplace=False)
+    (7): Linear(in_features=200, out_features=4, bias=True)
+  )
+)
+Epoch 1 : Training Loss: 1.40915, acc: 0.25347, kappa: 0.00463, f1: 0.10743, LR: 0.00010, Time elapsed 0.07 mins
+kappa increasing....saving weights !! 
+Val Evaluation: acc: 0.25347, kappa: 0.00463, f1: 0.10743
+Epoch 2 : Training Loss: 1.27654, acc: 0.47569, kappa: 0.30093, f1: 0.44229, LR: 0.00010, Time elapsed 0.06 mins
+kappa increasing....saving weights !! 
+Val Evaluation: acc: 0.47569, kappa: 0.30093, f1: 0.44229
+Epoch 3 : Training Loss: 1.11070, acc: 0.53299, kappa: 0.37731, f1: 0.52372, LR: 0.00009, Time elapsed 0.06 mins
+kappa increasing....saving weights !! 
+Val Evaluation: acc: 0.53299, kappa: 0.37731, f1: 0.52372
+Epoch 4 : Training Loss: 0.94971, acc: 0.51302, kappa: 0.35069, f1: 0.49485, LR: 0.00009, Time elapsed 0.06 mins
+Epoch 5 : Training Loss: 0.85718, acc: 0.52517, kappa: 0.36690, f1: 0.51927, LR: 0.00009, Time elapsed 0.06 mins
+Epoch 6 : Training Loss: 0.80186, acc: 0.52865, kappa: 0.37153, f1: 0.52398, LR: 0.00008, Time elapsed 0.06 mins
+Epoch 7 : Training Loss: 0.73627, acc: 0.56597, kappa: 0.42130, f1: 0.55937, LR: 0.00007, Time elapsed 0.06 mins
+kappa increasing....saving weights !! 
+Val Evaluation: acc: 0.56597, kappa: 0.42130, f1: 0.55937
+Epoch 8 : Training Loss: 0.68874, acc: 0.54080, kappa: 0.38773, f1: 0.53535, LR: 0.00007, Time elapsed 0.06 mins
+Epoch 9 : Training Loss: 0.62564, acc: 0.52604, kappa: 0.36806, f1: 0.51685, LR: 0.00006, Time elapsed 0.06 mins
+Epoch 10 : Training Loss: 0.57671, acc: 0.53819, kappa: 0.38426, f1: 0.53261, LR: 0.00005, Time elapsed 0.06 mins
+Epoch 11 : Training Loss: 0.53332, acc: 0.53733, kappa: 0.38310, f1: 0.53310, LR: 0.00004, Time elapsed 0.06 mins
+Epoch 12 : Training Loss: 0.49652, acc: 0.52691, kappa: 0.36921, f1: 0.51497, LR: 0.00004, Time elapsed 0.06 mins
+Epoch 13 : Training Loss: 0.48225, acc: 0.52691, kappa: 0.36921, f1: 0.52129, LR: 0.00003, Time elapsed 0.06 mins
+Epoch 14 : Training Loss: 0.45784, acc: 0.53733, kappa: 0.38310, f1: 0.53295, LR: 0.00002, Time elapsed 0.06 mins
+Epoch 15 : Training Loss: 0.44424, acc: 0.53646, kappa: 0.38194, f1: 0.53152, LR: 0.00002, Time elapsed 0.06 mins
+Epoch 16 : Training Loss: 0.43039, acc: 0.52778, kappa: 0.37037, f1: 0.52052, LR: 0.00001, Time elapsed 0.06 mins
+Epoch 17 : Training Loss: 0.42265, acc: 0.53212, kappa: 0.37616, f1: 0.52572, LR: 0.00001, Time elapsed 0.06 mins
+Epoch 18 : Training Loss: 0.41592, acc: 0.53212, kappa: 0.37616, f1: 0.52419, LR: 0.00000, Time elapsed 0.06 mins
+Epoch 19 : Training Loss: 0.41212, acc: 0.52865, kappa: 0.37153, f1: 0.52176, LR: 0.00000, Time elapsed 0.06 mins
+Epoch 20 : Training Loss: 0.41043, acc: 0.52431, kappa: 0.36574, f1: 0.51763, LR: 0.00000, Time elapsed 0.06 mins
+***************************Test************************
+***************************Test results************************
+Test Evaluation: acc: 0.56597, kappa: 0.42130, f1: 0.55937
+[[127  30  55  76]
+ [ 15 131  54  88]
+ [ 46  29 173  40]
+ [ 16  27  24 221]]
+model save in /vol/runs/deft/rot5-vanilla/CBraMod/vanilla/BCIC-IV-2a/seed0/epoch7_acc_0.56597_kappa_0.42130_f1_0.55937.pth

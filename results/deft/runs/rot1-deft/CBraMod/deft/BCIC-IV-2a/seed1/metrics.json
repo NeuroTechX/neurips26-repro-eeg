@@ -1,0 +1,82 @@
+{
+  "arm": "deft",
+  "best_epoch": 6,
+  "best_test_acc": 0.5746527777777778,
+  "best_val_acc": 0.4706439393939394,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.5434027777777777,
+    "f1": 0.5334453249280139,
+    "kappa": 0.3912037037037037,
+    "recon": 0.0017111593042500317,
+    "style_cl": 0.0,
+    "style_invar": 0.0011187109533542146,
+    "task": 1.3412581119272444,
+    "total": 1.3415584961573284,
+    "var_ratio": 0.0024378298678331906
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation 1"
+  ],
+  "paper": "deft",
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "rotation": 1,
+  "seed": 1,
+  "select_best_by": null,
+  "smoke": false,
+  "split": {
+    "samples": {
+      "test": 1152,
+      "train": 2880,
+      "val": 1056
+    },
+    "subjects": {
+      "test": [
+        "A02",
+        "A03"
+      ],
+      "train": [
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A01"
+      ],
+      "val": [
+        "A04",
+        "A05"
+      ]
+    }
+  },
+  "started_unix": 1796664392,
+  "summary_found": true,
+  "tag": "rot1-deft",
+  "test_at_best": {
+    "acc": 0.5746527777777778,
+    "f1": 0.5743327866178721,
+    "kappa": 0.43287037037037035,
+    "recon": 0.006307012660221921,
+    "style_cl": 0.0,
+    "style_invar": 0.0009962759730923506,
+    "task": 1.1622052556938596,
+    "total": 1.1680749853452046,
+    "var_ratio": 0.05723656305215425
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.4706439393939394,
+    "f1": 0.4473088564865254,
+    "kappa": 0.2941919191919192,
+    "recon": 0.00650738761054747,
+    "style_cl": 0.013253817955652872,
+    "style_invar": 0.0013044136717463985,
+    "task": 1.418513941042351,
+    "total": 1.4322171175118648,
+    "var_ratio": 0.10896167633208362
+  },
+  "wall_seconds": 123.8
+}

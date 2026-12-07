@@ -1,0 +1,70 @@
+{
+  "arm": "generic_adapter",
+  "best_epoch": 11,
+  "best_test_acc": 0.5755208333333333,
+  "best_val_acc": 0.4895833333333333,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.5590277777777779,
+    "f1": 0.5447034095984633,
+    "kappa": 0.4120370370370371,
+    "task": 1.3393086327446833,
+    "total": 1.3393086327446833
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation 1"
+  ],
+  "paper": "deft",
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "rotation": 1,
+  "seed": 2,
+  "select_best_by": null,
+  "smoke": false,
+  "split": {
+    "samples": {
+      "test": 1152,
+      "train": 2880,
+      "val": 1056
+    },
+    "subjects": {
+      "test": [
+        "A02",
+        "A03"
+      ],
+      "train": [
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A01"
+      ],
+      "val": [
+        "A04",
+        "A05"
+      ]
+    }
+  },
+  "started_unix": 1796664390,
+  "summary_found": true,
+  "tag": "rot1-generic_adapter",
+  "test_at_best": {
+    "acc": 0.5755208333333333,
+    "f1": 0.5700865012381067,
+    "kappa": 0.4340277777777778,
+    "task": 1.271802047888438,
+    "total": 1.271802047888438
+  },
+  "upstream_mode": "baseline",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.4895833333333333,
+    "f1": 0.4560136553931326,
+    "kappa": 0.3194444444444444,
+    "task": 1.5107889464407256,
+    "total": 1.5107889464407256
+  },
+  "wall_seconds": 96.0
+}

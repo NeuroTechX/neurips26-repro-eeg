@@ -376,3 +376,133 @@ def vanilla(seeds: str = "0,1,2,3,4,5,6,7", smoke: bool = False):
     """Vanilla fine-tuning on both datasets, then remove stale checkpoints from the Volume."""
     _show(train_vanilla.starmap([(d, int(s), smoke) for d in VANILLA for s in seeds.split(",")]))
     print("checkpoints removed from the Volume:", clean_checkpoints.remote())
+
+
+# --- Subject rotation on BCIC-IV-2a -------------------------------------------------------------
+# The paper's split tests on two people (A08, A09). Rotation r keeps the 5/2/2 structure and the
+# upstream samples, and moves the split around the nine subjects: test = subjects r and r+1,
+# validation = r+2 and r+3 (mod 9), training = the other five. Every subject is tested twice.
+ROT_SUBJECTS = [f"A0{i}" for i in range(1, 10)]
+
+
+def rotation_split(r: int) -> dict:
+    pick = lambda offs: [ROT_SUBJECTS[(r + o) % 9] for o in offs]  # noqa: E731
+    return {"test": pick((0, 1)), "val": pick((2, 3)), "train": pick((4, 5, 6, 7, 8))}
+
+
+def _build_rotation(r: int) -> tuple[str, dict]:
+    """Copy the upstream BCIC-IV-2a LMDB to local disk with `__keys__` regrouped for rotation r."""
+    import pickle
+    from pathlib import Path
+
+    import lmdb
+
+    rel = DATASETS["BCIC-IV-2a"][0]
+    root = f"/tmp/rot{r}"
+    dst_dir = Path(root) / rel
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    split = rotation_split(r)
+    where = {s: k for k, subs in split.items() for s in subs}
+    src = lmdb.open(str(Path(LMDB) / rel), readonly=True, lock=False)
+    dst = lmdb.open(str(dst_dir), map_size=1610612736)
+    keys = {"train": [], "val": [], "test": []}
+    with src.begin() as rtxn:
+        old = pickle.loads(rtxn.get(b"__keys__"))
+        # upstream key order (subject by subject, session, run, trial) is kept inside each split
+        with dst.begin(write=True) as wtxn:
+            for k in sorted(k for ks in old.values() for k in ks):
+                raw = rtxn.get(k.encode())
+                keys[where[str(pickle.loads(raw)["subject"])]].append(k)
+                wtxn.put(k.encode(), raw)
+            wtxn.put(b"__keys__", pickle.dumps(keys))
+    src.close()
+    dst.close()
+    assert sum(len(v) for v in keys.values()) == sum(len(v) for v in old.values())
+    return root, {"subjects": split, "samples": {k: len(v) for k, v in keys.items()}}
+
+
+@app.function(gpu=GPU, volumes={MNT: VOL}, timeout=4 * 3600, cpu=8, memory=16384)
+def train_rotation(rotation: int, arm: str, seed: int, smoke: bool = False) -> dict:
+    """One BCIC-IV-2a run on rotation `rotation`; arm is generic_adapter, deft or vanilla."""
+    import json
+    import re
+    import time
+    from pathlib import Path
+
+    dataset = "BCIC-IV-2a"
+    assert 0 <= rotation < 9 and arm in (*ARMS, "vanilla")
+    VOL.reload()
+    root, split = _build_rotation(rotation)
+    tag = ("smoke-" if smoke else "") + f"rot{rotation}-{arm}"
+    out_root = f"{RUNS}/deft/{tag}"
+    variant = ARMS.get(arm, "vanilla")
+    run_dir = Path(out_root) / "CBraMod" / variant / dataset / f"seed{seed}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    log = run_dir / "log.txt"
+    base = {"paper": "deft", "dataset": dataset, "arm": arm, "seed": seed, "smoke": smoke,
+            "random_init": False, "tag": tag, "rotation": rotation, "split": split,
+            "upstream_sha": DEFT_SHA, "gpu": gpu_name(), "started_unix": int(time.time())}
+    if arm == "vanilla":
+        name, ncls, clf = VANILLA[dataset]
+        cmd = ["python", "finetune_v7.py", "--data_backend", "standard", "--cuda", "0",
+               "--epochs", "1" if smoke else "20", "--batch_size", "64", "--num_workers", "8",
+               "--lr", "1e-4", "--weight_decay", "0.05", "--optimizer", "AdamW", "--dropout", "0.1",
+               "--label_smoothing", "0.1", "--multi_lr", "--no-frozen", "--use_pretrained_weights",
+               "--foundation_dir", CBRAMOD_CKPT, "--seed", str(seed),
+               "--downstream_dataset", dataset, "--dataset_name", name,
+               "--datasets_dir", f"{root}/{DATASETS[dataset][0]}", "--num_of_classes", str(ncls),
+               "--classifier", clf, "--model_dir", str(run_dir)]
+        wall = run_logged(cmd, log, cwd=CBRAMOD)
+        text = log.read_text()
+        m = re.findall(r"Test Evaluation: acc: ([0-9.]+), (\w+): ([0-9.]+), (\w+): ([0-9.]+)", text)
+        assert m, "no 'Test Evaluation' line in the log"
+        acc, k1, v1, k2, v2 = m[-1]
+        metrics = {**base, "wall_seconds": round(wall, 1), "command": cmd, "reconstructed_command": True,
+                   "pretrained_weights_loaded": "load_state_dict(torch.load(param.foundation_dir" in text,
+                   "test_at_best": {"acc": float(acc), k1: float(v1), k2: float(v2)}}
+    else:
+        src = Path(f"{CBRAMOD}/scripts/train_main.sh").read_text()
+        keep = [ln for ln in src.splitlines()
+                if not re.match(r"^[A-Za-z0-9-]+\|[A-Za-z0-9_]+\|", ln) or ln.startswith(dataset + "|")]
+        script = "\n".join(keep) + "\n"
+        assert script.count(f"\n{dataset}|") == 1
+        edits = [f"dataset list reduced to {dataset}",
+                 f"DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation {rotation}"]
+        if smoke:
+            assert "--epochs 20" in script
+            script = script.replace("--epochs 20", "--epochs 1")
+            edits.append("--epochs 20 -> 1 (smoke test)")
+        one = Path(f"{CBRAMOD}/scripts/_rot{rotation}_{arm}_{seed}.sh")
+        one.write_text(script)
+        wall = run_logged(["bash", str(one)], log, cwd=CBRAMOD, env={
+            "DATA_ROOT": root, "OUTPUT_ROOT": out_root, "CBRAMOD_CKPT": CBRAMOD_CKPT,
+            "SEEDS": str(seed), "MODE": variant, "GPU": "0", "PYTHON": "python"})
+        text = log.read_text()
+        assert "load_state_dict(torch.load(param.foundation_dir" in text, "pretrained weights not loaded"
+        summary = json.loads((run_dir / "summary.json").read_text())
+        assert summary["datasets_dir"].startswith(root), summary["datasets_dir"]
+        metrics = {**base, "upstream_mode": variant, "launcher_edits": edits,
+                   "pretrained_weights_loaded": True, "wall_seconds": round(wall, 1),
+                   "select_best_by": summary.get("select_best_by"), "best_epoch": summary.get("best_epoch"),
+                   "best_val_acc": summary.get("best_val_acc"), "best_test_acc": summary.get("best_test_acc"),
+                   "test_at_best": summary.get("test_at_best"), "val_at_best": summary.get("val_at_best"),
+                   "last_test": summary.get("last_test"), "summary_found": True}
+    write_json(run_dir / "metrics.json", metrics)
+    for p in list(run_dir.rglob("*.pth")) + list(run_dir.rglob("*.pt")):
+        p.unlink()
+    VOL.commit()
+    return metrics
+
+
+@app.local_entrypoint()
+def rotation(seeds: str = "0,1,2", rotations: str = "0,1,2,3,4,5,6,7,8",
+             arms: str = "generic_adapter,deft,vanilla", smoke: bool = False):
+    """BCIC-IV-2a with the test subjects rotated over all nine people."""
+    jobs = [(int(r), a, int(s), smoke) for r in rotations.split(",") for a in arms.split(",")
+            for s in seeds.split(",")]
+    for m in train_rotation.starmap(jobs, return_exceptions=True):
+        if isinstance(m, Exception):
+            print("FAILED:", repr(m)[:300])
+        else:
+            print(m["tag"], m["seed"], m["split"]["subjects"]["test"], round(m["test_at_best"]["acc"], 4),
+                  f"{m['wall_seconds']}s")

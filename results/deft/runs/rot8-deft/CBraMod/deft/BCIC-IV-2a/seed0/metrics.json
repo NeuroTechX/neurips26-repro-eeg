@@ -1,0 +1,82 @@
+{
+  "arm": "deft",
+  "best_epoch": 6,
+  "best_test_acc": 0.5078125,
+  "best_val_acc": 0.5303819444444444,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.4965277777777778,
+    "f1": 0.4887941892470294,
+    "kappa": 0.3287037037037037,
+    "recon": 0.002131386595364246,
+    "style_cl": 0.0,
+    "style_invar": 0.0010147578884950941,
+    "task": 1.379684845606486,
+    "total": 1.3797786898083158,
+    "var_ratio": 0.00030913716182112694
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation 8"
+  ],
+  "paper": "deft",
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "rotation": 8,
+  "seed": 0,
+  "select_best_by": null,
+  "smoke": false,
+  "split": {
+    "samples": {
+      "test": 1152,
+      "train": 2784,
+      "val": 1152
+    },
+    "subjects": {
+      "test": [
+        "A09",
+        "A01"
+      ],
+      "train": [
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "val": [
+        "A02",
+        "A03"
+      ]
+    }
+  },
+  "started_unix": 1796665025,
+  "summary_found": true,
+  "tag": "rot8-deft",
+  "test_at_best": {
+    "acc": 0.5078125,
+    "f1": 0.5049430581647236,
+    "kappa": 0.34375,
+    "recon": 0.006335327867418528,
+    "style_cl": 0.0,
+    "style_invar": 0.0012322465061313575,
+    "task": 1.3295991155836318,
+    "total": 1.3356280326843262,
+    "var_ratio": 0.058775375959359936
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.5303819444444444,
+    "f1": 0.528541077122186,
+    "kappa": 0.37384259259259256,
+    "recon": 0.0046684361683825655,
+    "style_cl": 0.0,
+    "style_invar": 0.0006936340553996464,
+    "task": 1.3212995992766485,
+    "total": 1.321547696987788,
+    "var_ratio": 0.001408659904781315
+  },
+  "wall_seconds": 117.2
+}

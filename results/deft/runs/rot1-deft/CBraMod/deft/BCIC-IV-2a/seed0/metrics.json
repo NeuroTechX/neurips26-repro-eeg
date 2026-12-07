@@ -1,0 +1,82 @@
+{
+  "arm": "deft",
+  "best_epoch": 4,
+  "best_test_acc": 0.4835069444444445,
+  "best_val_acc": 0.47443181818181823,
+  "dataset": "BCIC-IV-2a",
+  "gpu": "NVIDIA A10",
+  "last_test": {
+    "acc": 0.5164930555555556,
+    "f1": 0.5040063024397354,
+    "kappa": 0.35532407407407407,
+    "recon": 0.001931519008293334,
+    "style_cl": 0.0,
+    "style_invar": 0.0011483324439420055,
+    "task": 1.3651863402790494,
+    "total": 1.3660038477844663,
+    "var_ratio": 0.007559341999391715
+  },
+  "launcher_edits": [
+    "dataset list reduced to BCIC-IV-2a",
+    "DATA_ROOT points at a copy of the upstream LMDB regrouped for rotation 1"
+  ],
+  "paper": "deft",
+  "pretrained_weights_loaded": true,
+  "random_init": false,
+  "rotation": 1,
+  "seed": 0,
+  "select_best_by": null,
+  "smoke": false,
+  "split": {
+    "samples": {
+      "test": 1152,
+      "train": 2880,
+      "val": 1056
+    },
+    "subjects": {
+      "test": [
+        "A02",
+        "A03"
+      ],
+      "train": [
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A01"
+      ],
+      "val": [
+        "A04",
+        "A05"
+      ]
+    }
+  },
+  "started_unix": 1796664392,
+  "summary_found": true,
+  "tag": "rot1-deft",
+  "test_at_best": {
+    "acc": 0.4835069444444445,
+    "f1": 0.46491513544284907,
+    "kappa": 0.31134259259259256,
+    "recon": 0.010064149637603097,
+    "style_cl": 0.0,
+    "style_invar": 0.0016789532706348433,
+    "task": 1.3242392142613728,
+    "total": 1.3420503867997065,
+    "var_ratio": 0.1757627853916751
+  },
+  "upstream_mode": "deft",
+  "upstream_sha": "875b95fe729c07b8b20b69c1104651863f984682",
+  "val_at_best": {
+    "acc": 0.47443181818181823,
+    "f1": 0.4423036458428161,
+    "kappa": 0.2992424242424242,
+    "recon": 0.009579721894679647,
+    "style_cl": 0.013969862099849817,
+    "style_invar": 0.0017956023203265486,
+    "task": 1.4018734043294734,
+    "total": 1.424358519640836,
+    "var_ratio": 0.1946363661325339
+  },
+  "wall_seconds": 120.6
+}
