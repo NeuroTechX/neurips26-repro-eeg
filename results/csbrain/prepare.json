@@ -1,0 +1,27 @@
+{
+  "checkpoint": {
+    "bytes": 35722626,
+    "sha256": "cfcdf9dcb069905e5e02e92fe3d59bd3574e779bf554cc02cb701994a79e99cc",
+    "source": "https://drive.google.com/file/d/1Z67je1HQhClyG9XER_zJzFMAKSVNmnF0"
+  },
+  "data": {
+    "abs_uV_median": 12.203041076660156,
+    "keys_equal_mage_lmdb": true,
+    "labels": {
+      "0": 2022,
+      "1": 1983,
+      "2": 2009,
+      "3": 1999
+    },
+    "labels_equal_mage_lmdb": true,
+    "n": 8013,
+    "n_corr_checked": 83,
+    "shape": [
+      8013,
+      64,
+      800
+    ],
+    "subjects": 89,
+    "zscored_signal_corr_with_mage_min": 0.9999999999999991
+  }
+}

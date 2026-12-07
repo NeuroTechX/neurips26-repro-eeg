@@ -29,4 +29,8 @@ Could you help me match the paper's setup?
 5. Did you run a random-initialisation control for the frozen encoder? In my runs it reaches
    56.0%, which is within the range of the pretrained baselines in Table 1.
 
+6. How was the CSBrain baseline run on PhysioNet-MI: frozen or fine-tuned, with which head? On
+   the same folds I get about 50% with CSBrain frozen (its own MLP head) and 59.6% with CSBrain
+   fully fine-tuned, which is close to the figure in your table.
+
 Full logs, per-run metrics and the exact commands are in <repository URL once public>.

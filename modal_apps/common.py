@@ -17,6 +17,7 @@ RAW, LMDB, CKPT, RUNS = f"{MNT}/raw", f"{MNT}/lmdb", f"{MNT}/ckpt", f"{MNT}/runs
 # neither repository states a licence.
 DEFT_REPO, DEFT_SHA = "https://github.com/wythedee/DEFT", "875b95fe729c07b8b20b69c1104651863f984682"
 MAGE_REPO, MAGE_SHA = "https://github.com/kietdoan/MAGE", "1dbbd533954148e4e903a07059a59a43892853c3"
+CSBRAIN_REPO, CSBRAIN_SHA = "https://github.com/yuchen2199/CSBrain", "185aee55b24d0410a830df8dd08d03f675616998"
 
 GPU = "A10G"
 

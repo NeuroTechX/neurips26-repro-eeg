@@ -16,7 +16,7 @@ with a falsification criterion. These reproductions were not entered in the hack
 | paper | claim | runs | proposed verdict | report |
 |---|---|---|---|---|
 | DEFT (arXiv 2610.14497) | With CBraMod, DEFT beats a parameter-matched Generic Adapter by about 0.07 balanced accuracy on BCIC-IV-2a and MentalArith | 221 | Not reproduced with the released code: below the Generic Adapter on BCIC-IV-2a (−0.03 on the paper's split, and in 9 of 9 rotations of the test subjects), above it by less than claimed on MentalArith (+0.04) | [REPORT_deft.md](REPORT_deft.md) |
-| MAGE (arXiv 2611.09928) | Frozen MAGE reaches 62.3% balanced accuracy on PhysioNet-MI, about 2 points above CSBrain | 6 | Partly reproduced: 60.2 ± 2.3% over three seeds; the CSBrain comparison was not run | [REPORT_mage.md](REPORT_mage.md) |
+| MAGE (arXiv 2611.09928) | Frozen MAGE reaches 62.3% balanced accuracy on PhysioNet-MI, about 2 points above CSBrain | 6 + 12 for CSBrain | Partly reproduced: 60.2 ± 2.3% over three seeds. Against CSBrain on the same folds, MAGE leads by 10 points if CSBrain is frozen and by 0.6 if it is fine-tuned; the paper's CSBrain figure matches the fine-tuned one | [REPORT_mage.md](REPORT_mage.md) |
 
 Things the reports find beyond the verdicts:
 
@@ -27,7 +27,8 @@ Things the reports find beyond the verdicts:
   pair over all nine subjects (81 runs) resolves it: DEFT is 0.028 below the Generic Adapter.
 - **MAGE.** A randomly initialised, frozen encoder reaches 56.0% under the same protocol, so
   pretraining adds about 4 points. The released preprocessing uses 89 of the 109 subjects, and the
-  run seed changes which subjects are tested.
+  run seed changes which subjects are tested. The MAGE repository has no baseline code; our
+  frozen CSBrain reaches about 50% and our fully fine-tuned CSBrain 59.6%, level with frozen MAGE.
 
 **The authors have not yet been contacted.** The questions for them are drafted in
 [`upstream/`](upstream/). Both training commands for the comparison arms had to be reconstructed
@@ -40,7 +41,7 @@ checkpoints produce, not about the papers' unreleased configurations.
 |---|---|
 | `claims/*.yaml` | The claim, its numbers, metric and falsification criterion, and the pinned upstream commit |
 | `modal_apps/` | Modal apps: data preparation, smoke runs and the training arms |
-| `results/` | Per-run `metrics.json`, logs and upstream summaries (227 runs) |
+| `results/` | Per-run `metrics.json`, logs and upstream summaries (239 runs) |
 | `analysis/` | Scripts that rebuild every table in the reports from `results/` |
 | `upstream/` | Draft issues for the two upstream repositories (not posted) |
 
@@ -54,14 +55,17 @@ checkpoints produce, not about the papers' unreleased configurations.
     python analysis/verdict.py              # DEFT tables and criterion from results/
     python analysis/rotation.py             # rotation tables
     python analysis/mage_table.py           # MAGE table from results/
+    modal run -m modal_apps.csbrain::prep   # then ::feats, ::core and ::anchor
+    python analysis/csbrain_table.py        # CSBrain on MAGE's folds
 
-Compute used: about 5.4 GPU-hours for the 221 DEFT runs and 3.0 for the 6 MAGE runs, on NVIDIA
+Compute used: about 5.4 GPU-hours for the 221 DEFT runs 3.0 for the 6 MAGE runs and 8.6 for the CSBrain arm, on NVIDIA
 A10/A10G instances (summed from the recorded wall times; data preparation not included).
 
 ## Licence and upstream code
 
-The code and reports here are MIT-licensed. Neither upstream repository
-([DEFT](https://github.com/wythedee/DEFT), [MAGE](https://github.com/kietdoan/MAGE)) states a
+The code and reports here are MIT-licensed. None of the upstream repositories
+([DEFT](https://github.com/wythedee/DEFT), [MAGE](https://github.com/kietdoan/MAGE),
+[CSBrain](https://github.com/yuchen2199/CSBrain)) states a
 licence, so none of their code or weights is included: the Modal images clone them at the pinned
 commits at build time. The CBraMod checkpoint (`weighting666/CBraMod`) is Apache-2.0 and is
 downloaded at run time.
